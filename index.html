@@ -1,0 +1,1056 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d2a2c">
+<title>Science 8 Practice Lab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c8463c'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ES8%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Rubik:wght@500;700&display=swap">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+
+/* Layout: sticky unit/topic bar on top; one topic at a time as a column of activity cards; figures sit on a fixed white "paper" panel like a printed diagram. */
+:root{
+  --bg:#f3f6f4; --card:#ffffff; --ink:#1d2a2c; --mute:#5a6b6e; --line:#d5dedb;
+  --u:#c8463c; --u-soft:color-mix(in srgb,var(--u) 14%,var(--card)); --u-ink:color-mix(in srgb,var(--u) 72%,var(--ink));              /* unit accent, set per unit in JS */
+  --ok:#1f8a4c; --ok-soft:#dff3e6; --bad:#c23b2e; --bad-soft:#fbe3df; --sel:#2563c9; --sel-soft:#e3edfb;
+  --chip:#fffaf0; --chip-line:#d9c9a3; --slot:#eef2f1;
+  --f-head:'Rubik',system-ui,sans-serif; --f-body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#141b1c; --card:#1e2829; --ink:#e8efee; --mute:#a3b3b4; --line:#33413f;
+  --ok:#5fd08c; --ok-soft:#1d3a29; --bad:#ff8a7c; --bad-soft:#44221e; --sel:#7fb0ff; --sel-soft:#1d2e4a;
+  --chip:#2b3231; --chip-line:#5a6360; --slot:#263231; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#141b1c; --card:#1e2829; --ink:#e8efee; --mute:#a3b3b4; --line:#33413f;
+  --ok:#5fd08c; --ok-soft:#1d3a29; --bad:#ff8a7c; --bad-soft:#44221e; --sel:#7fb0ff; --sel-soft:#1d2e4a;
+  --chip:#2b3231; --chip-line:#5a6360; --slot:#263231; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--f-body)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--card)}
+h1,h2,h3,h4{font-family:var(--f-head);margin:0;text-wrap:balance;line-height:1.2}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,.slot:focus-visible,.drop:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--card);border-bottom:1px solid var(--line)}
+.bar-in,.main{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar-in{padding-block:10px;display:flex;flex-direction:column;gap:8px}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brand h1{font-size:1.15rem}
+.brand span{color:var(--mute);font-size:.85rem}
+.tabs,.topics{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 14px;font-weight:700;font-size:.92rem}
+.tab[aria-selected="true"]{background:var(--u);border-color:var(--u);color:#fff}
+.topic{border:0;background:transparent;border-bottom:3px solid transparent;padding:4px 8px;font-weight:700;font-size:.9rem;color:var(--mute)}
+.topic[aria-selected="true"]{color:var(--ink);border-color:var(--u)}
+.topic .st{color:var(--ok);font-size:.8em}
+.main{padding-block:20px 60px;display:flex;flex-direction:column;gap:18px}
+.intro h2{font-size:1.6rem}
+.intro p{margin:6px 0 0;color:var(--mute);max-width:65ch}
+.act{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.act-h{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.act-h h3{font-size:1.12rem;flex:1 1 220px;min-width:0}
+.tag{font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:var(--u-soft);color:var(--u-ink);border-radius:6px;padding:3px 8px;white-space:nowrap}
+.how{margin:0;color:var(--mute);font-size:.95rem}
+.how b{color:var(--ink)}
+.fig{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px;overflow-x:auto}
+.fig svg{display:block;width:100%;height:auto;max-width:560px;margin:0 auto;font-family:var(--f-body)}
+.figrow{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:640px){.figrow{grid-template-columns:minmax(0,1fr)}}
+.bank{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;padding:10px;border:1px dashed var(--line);border-radius:10px}
+.chip{border:1.5px solid var(--chip-line);background:var(--chip);border-radius:9px;padding:6px 11px;font-weight:700;font-size:.95rem;text-align:left;touch-action:manipulation}
+.chip.sel{border-color:var(--sel);background:var(--sel-soft);box-shadow:0 0 0 2px var(--sel)}
+.chip.ok{border-color:var(--ok);background:var(--ok-soft)}
+.chip.bad{border-color:var(--bad);background:var(--bad-soft)}
+.slot{display:inline-flex;align-items:center;justify-content:center;min-width:92px;min-height:38px;border:2px dashed var(--line);border-radius:9px;background:var(--slot);vertical-align:middle;padding:2px;cursor:pointer}
+.slot .chip{border-width:1px;padding:4px 9px}
+.slot.hot,.drop.hot{border-color:var(--sel);background:var(--sel-soft)}
+.slotlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.slotlist li{display:flex;gap:8px;align-items:center}
+.num{flex:none;width:26px;height:26px;border-radius:50%;background:var(--u);color:#fff;font-weight:800;font-size:.85rem;display:inline-flex;align-items:center;justify-content:center}
+.slotlist .slot{flex:1;min-width:0;justify-content:flex-start}
+.rows{display:flex;flex-direction:column;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;align-items:center}
+.row .left{font-weight:700}
+.row .slot{justify-content:flex-start;width:100%}
+@media (max-width:520px){.row{grid-template-columns:minmax(0,1fr)}}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chain .arr{font-weight:800;color:var(--mute)}
+.chain .fixed{font-weight:700;padding:6px 10px;border-radius:9px;background:var(--slot)}
+.steps{display:flex;flex-direction:column;gap:7px}
+.steps .slotline{display:flex;gap:8px;align-items:center}
+.steps .slot{flex:1;justify-content:flex-start;min-width:0}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.bin{border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.bin h4{font-size:.95rem;padding:8px 10px;background:var(--u-soft);color:var(--u-ink)}
+.drop{min-height:86px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;border:2px dashed transparent;cursor:pointer;flex:1}
+.gaps{line-height:2.5;margin:0}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1.5px solid var(--u);background:var(--u);color:#fff;border-radius:9px;padding:7px 16px;font-weight:800}
+.btn.ghost{background:transparent;color:var(--u-ink)}
+.msg{font-weight:800}
+.msg.ok{color:var(--ok)} .msg.bad{color:var(--bad)}
+.q{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.q:first-child{border-top:0;padding-top:0}
+.q p{margin:0;font-weight:700}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{border:1.5px solid var(--line);background:var(--card);border-radius:9px;padding:8px 12px;text-align:left}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)} .opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.why{margin:0;font-size:.93rem;color:var(--mute)}
+.calc-in{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.calc-in input{font:inherit;width:120px;padding:6px 9px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.calc-in input.ok{border-color:var(--ok);background:var(--ok-soft)} .calc-in input.bad{border-color:var(--bad);background:var(--bad-soft)}
+table.data{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.95rem}
+table.data th,table.data td{border:1px solid var(--line);padding:5px 10px;text-align:left}
+table.data th{background:var(--u-soft)}
+.tablewrap{overflow-x:auto}
+.sim{display:flex;flex-direction:column;gap:10px}
+.sim-ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sim-note{margin:0;font-weight:700}
+.tile{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.food{border:1.5px solid var(--line);background:#fff;color:#1d2a2c;border-radius:10px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:700}
+.food .em{font-size:2rem;line-height:1}
+.food .dropc{width:34px;height:34px;border-radius:50%;border:1px solid #999;background:#f4f4f4}
+.foot{color:var(--mute);font-size:.85rem;margin:0}
+@media (max-width:640px){.tabs,.topics{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.tab,.topic{flex:none}.brand span{display:none}}
+@media (prefers-reduced-motion:no-preference){.chip,.opt,.slot{transition:background .15s,border-color .15s}}
+/* print layout (used to produce the PDF worksheets) */
+body.print{background:#fff;color:#000;font:11.5pt/1.4 'DejaVu Sans',Arial,sans-serif}
+body.print .bar,body.print .main{display:none}
+.p-wrap{display:none}
+body.print .p-wrap{display:block}
+.p-topic{page-break-before:always}
+.p-topic:first-child{page-break-before:auto}
+.p-head{border-bottom:2pt solid #000;padding-bottom:4pt;margin-bottom:8pt}
+.p-head h2{font:700 16pt 'DejaVu Sans',Arial,sans-serif}
+.p-head div{font-size:10pt;margin-top:4pt}
+.p-act{page-break-inside:avoid;margin:0 0 12pt;border:0.75pt solid #777;border-radius:6pt;padding:8pt}
+.p-act h3{font:700 12pt 'DejaVu Sans',Arial,sans-serif;margin-bottom:3pt}
+.p-act .how{color:#333;font-size:10pt;margin-bottom:6pt}
+.p-bank{border:0.75pt dashed #555;padding:5pt 7pt;margin:6pt 0;font-size:10.5pt;line-height:1.9}
+.p-bank span{display:inline-block;border:0.75pt solid #555;border-radius:4pt;padding:0 6pt;margin:0 3pt 0 0}
+.p-fig{display:grid;grid-template-columns:1.25fr 1fr;gap:10pt;align-items:start}
+.p-fig svg{width:100%;height:auto}
+.p-line{border-bottom:0.75pt solid #000;display:inline-block;min-width:95pt;height:13pt;vertical-align:bottom}
+.p-list{margin:0;padding:0;list-style:none}
+.p-list li{margin:0 0 7pt;display:flex;gap:6pt;align-items:flex-end}
+.p-list li b{flex:none;min-width:14pt}
+.p-list li .p-line{flex:1}
+.p-tbl{width:100%;border-collapse:collapse;font-size:10.5pt}
+.p-tbl td,.p-tbl th{border:0.75pt solid #555;padding:4pt 6pt;vertical-align:top;text-align:left}
+.p-tbl td.blank{height:52pt}
+.p-q{margin:0 0 7pt}
+.p-q p{margin:0 0 2pt;font-weight:700}
+.p-q .o{margin-left:10pt}
+.p-ans{font-size:10pt}
+.p-ans h3{font:700 11pt 'DejaVu Sans',Arial,sans-serif;margin:8pt 0 2pt}
+.p-ans p{margin:0 0 3pt}
+body.print .gaps{line-height:2.1}
+body.print table.data th{background:#eee}
+body.print table.data th,body.print table.data td{border-color:#555}
+
+/* ---- login gate, user bar, teacher dashboard ---- */
+body:not(.in) .bar,body:not(.in) .main{display:none}
+.gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px}
+body.in .gate{display:none}
+.gcard{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 30px #0000000f}
+.gcard h1{font-size:1.5rem}
+.gcard .sub{margin:-6px 0 0;color:var(--mute)}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;font-weight:800;font-size:1rem}
+.gbtn svg{width:20px;height:20px;flex:none}
+.gbtn:disabled{opacity:.55;cursor:wait}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-weight:800;font-size:.92rem}
+.field input,.field select{font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
+.gnote{margin:0;font-size:.88rem;color:var(--mute)}
+.gwarn{margin:0;font-size:.9rem;background:var(--bad-soft);color:var(--ink);border-radius:10px;padding:10px 12px}
+.gerr{margin:0;color:var(--bad);font-weight:700;font-size:.92rem}
+.who{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto;font-size:.88rem}
+.who .me{font-weight:800}
+.who .cnt{color:var(--mute)}
+.mini{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 11px;font-weight:700;font-size:.85rem}
+.mini.hl{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.sync{font-size:.8rem;color:var(--mute)}
+.brand{width:100%}
+@media (max-width:640px){.who .cnt,.sync{display:none}}
+/* teacher */
+.tbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tbar select{font:inherit;padding:6px 10px;border:1.5px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)}
+.tstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tstat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tstat b{display:block;font:700 1.6rem/1.1 var(--f-head)}
+.tstat span{color:var(--mute);font-size:.88rem}
+.ttable{width:100%;border-collapse:collapse;background:var(--card);font-size:.92rem;font-variant-numeric:tabular-nums}
+.ttable th,.ttable td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.ttable th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);cursor:pointer;white-space:nowrap}
+.ttable tr.st{cursor:pointer}
+.ttable tr.st:hover td{background:var(--slot)}
+.bar2{display:inline-block;width:70px;height:8px;border-radius:4px;background:var(--slot);vertical-align:middle;margin-right:6px;overflow:hidden}
+.bar2 i{display:block;height:100%;background:var(--ok)}
+.detail td{background:var(--slot)}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dtop{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.86rem}
+.dtop h4{font-size:.9rem;margin-bottom:4px}
+.dtop ul{margin:0;padding-left:16px}
+.dtop .sh{color:var(--bad);font-weight:700}
+.dim{color:var(--mute)}
+.twrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+dialog.pr{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:20px;max-width:360px;width:calc(100% - 32px)}
+dialog.pr::backdrop{background:#0006}
+dialog.pr .opts{margin-top:10px}
+@page{size:A4;margin:14mm}
+body.print .gate,body.print dialog{display:none!important}
+@media (max-width:640px){.who span.me{display:inline}}
+#gStep2:not([hidden]){display:flex;flex-direction:column;gap:12px}
+#tBody{display:flex;flex-direction:column;gap:14px}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+<section class="gate" id="gate">
+  <div class="gcard" id="gcard">
+    <h1>Science 8 Practice Lab</h1>
+    <p class="sub">Units 1, 4, 7 · зурагтай интерактив дасгал</p>
+    <div id="gStep1">
+      <button class="gbtn" id="gLogin" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Gmail-ээр нэвтрэх</button>
+    </div>
+    <p class="gwarn" id="gInApp" hidden>Messenger / Facebook доторх хөтчөөс Google-ээр нэвтрэх боломжгүй. Баруун дээд <b>⋮</b> эсвэл <b>…</b> товч → <b>Open in browser</b> (Chrome / Safari) гэж нээгээрэй.</p>
+    <form id="gStep2" hidden>
+      <p class="gnote" id="gEmail"></p>
+      <div class="field"><label for="gName">Овог, нэр</label><input id="gName" autocomplete="name" maxlength="60" required placeholder="Жишээ: Б. Тэмүүлэн"></div>
+      <div class="field"><label for="gClass">Анги</label><input id="gClass" maxlength="12" required placeholder="Жишээ: 8А" list="gClassList"><datalist id="gClassList"></datalist></div>
+      <button class="btn" type="submit" style="padding:11px 16px;font-size:1rem">Эхлэх →</button>
+      <button class="mini" type="button" id="gOut2" style="align-self:center">Өөр Gmail-ээр нэвтрэх</button>
+    </form>
+    <div id="gOffline" hidden>
+      <p class="gwarn">Нэвтрэх үйлчилгээнд холбогдож чадсангүй. Нэрээ бичээд офлайнаар ажиллаж болно — оноо зөвхөн энэ төхөөрөмж дээр хадгалагдана.</p>
+      <div class="field" style="margin-top:10px"><label for="oName">Овог, нэр</label><input id="oName" maxlength="60"></div>
+      <div class="field" style="margin-top:8px"><label for="oClass">Анги</label><input id="oClass" maxlength="12"></div>
+      <button class="btn" type="button" id="oGo" style="margin-top:10px;width:100%;padding:11px">Эхлэх →</button>
+    </div>
+    <p class="gerr" id="gErr" role="alert"></p>
+    <p class="gnote">Таны нэр, анги, дасгалын оноо багшид харагдана.</p>
+  </div>
+</section>
+<dialog class="pr" id="prDlg">
+  <h3>Хэвлэх</h3>
+  <p class="gnote">Аль бүлгийн ажлын хуудсыг хэвлэх вэ? (A4, PDF болгон хадгалж ч болно)</p>
+  <div class="opts" id="prOpts"></div>
+  <label id="prAnsL" hidden style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="prAns"> Хариултын түлхүүр нэмэх (багш)</label>
+  <div class="ctrl" style="margin-top:12px"><button class="btn ghost" type="button" id="prClose">Хаах</button></div>
+</dialog>
+<header class="bar"><div class="bar-in">
+  <div class="brand"><h1>Science 8 Practice Lab</h1><span>Units 1, 4, 7 · зурагтай интерактив дасгал</span></div>
+  <div class="tabs" id="tabs" role="tablist" aria-label="Units"></div>
+  <div class="topics" id="topics" role="tablist" aria-label="Topics"></div>
+</div></header>
+<main class="main" id="main"></main>
+<div class="p-wrap" id="pwrap"></div>
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const h=(t,c,html)=>{const e=document.createElement(t);if(c)e.className=c;if(html!=null)e.innerHTML=html;return e};
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+function rng(seed){let x=7;for(const ch of seed)x=(x*31+ch.charCodeAt(0))>>>0;x=x||2463534242;return()=>{x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return x/4294967296}}
+function shuf(a,seed){const r=rng(seed||'s'),b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]]}
+  if(b.length>1&&b.every((v,i)=>v===a[i]))b.push(b.shift());return b}
+const FIG={}, SIMS={}, UNITS=[];
+const TYPE={label:'Label the picture',match:'Match',order:'Put in order',sort:'Sort',gaps:'Fill the gaps',quiz:'Quick quiz',calc:'Use the data',sim:'Explore'};
+
+function pinSVG(items){return items.map(i=>(i.tx!=null?`<line x1="${i.x}" y1="${i.y}" x2="${i.tx}" y2="${i.ty}" stroke="#1d2a2c" stroke-width="1.6"/><circle cx="${i.tx}" cy="${i.ty}" r="2.6" fill="#1d2a2c"/>`:'')+
+  `<circle cx="${i.x}" cy="${i.y}" r="12" fill="#1d2a2c" stroke="#fff" stroke-width="2"/><text x="${i.x}" y="${i.y+4.5}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${i.n}</text>`).join('')}
+function figSVG(name,pins,arg){const f=FIG[name];return `<svg viewBox="${f.vb}" role="img" aria-label="${esc(f.alt)}">${f.draw(arg)}${pins?pinSVG(pins):''}</svg>`}
+function tableHTML(rows){return `<div class="tablewrap"><table class="data"><tr>${rows[0].map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${rows.slice(1).map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>`}
+const slot=(a,g)=>`<span class="slot" role="button" tabindex="0" aria-label="empty space" data-a="${esc(a)}"${g?` data-g="${g}"`:''}></span>`;
+const pline='<span class="p-line"></span>';
+const letter=i=>String.fromCharCode(65+i);
+
+/* Build screen html, print html, word bank and answer key for one activity */
+function model(a,key){
+  let html='',p='',bank=[],ans='';
+  const pre=(a.fig?`<div class="fig">${figSVG(a.fig,null,a.figArg)}</div>`:'')+(a.table?tableHTML(a.table):'')+(a.text?`<p class="how" style="color:inherit">${a.text}</p>`:'');
+  if(a.type==='label'){
+    const its=a.items.map((it,i)=>({n:i+1,...it}));
+    const list=f=>its.map(f).join('');
+    html=`<div class="figrow"><div class="fig">${figSVG(a.fig,its,a.figArg)}</div><ol class="slotlist">${list(i=>`<li><span class="num">${i.n}</span>${slot(i.a)}</li>`)}</ol></div>`;
+    p=`<div class="p-fig"><div>${figSVG(a.fig,its,a.figArg)}</div><ol class="p-list">${list(i=>`<li><b>${i.n}</b>${pline}</li>`)}</ol></div>`;
+    bank=its.map(i=>i.a).concat(a.extra||[]); ans=its.map(i=>`${i.n} ${i.a}`).join(' · ');
+    return {html,p,bank,ans};
+  }
+  if(a.type==='match'){
+    html=pre+`<div class="rows">${a.pairs.map(([l,r])=>`<div class="row"><span class="left">${l}</span>${slot(r)}</div>`).join('')}</div>`;
+    const sh=shuf(a.pairs.map(x=>x[1]).concat(a.extra||[]),key);
+    p=pre+`<table class="p-tbl">${a.pairs.map(([l],i)=>`<tr><td style="width:42%">${i+1}. ${l}</td><td style="width:8%"></td><td>${sh[i]!=null?letter(i)+'. '+esc(sh[i]):''}</td></tr>`).join('')}${sh.slice(a.pairs.length).map((x,i)=>`<tr><td></td><td></td><td>${letter(a.pairs.length+i)}. ${esc(x)}</td></tr>`).join('')}</table>`;
+    bank=a.pairs.map(x=>x[1]).concat(a.extra||[]); ans=a.pairs.map(([l,r],i)=>`${i+1}${letter(sh.indexOf(r))}`).join(' · ');
+    return {html,p,bank,ans,noBankPrint:true};
+  }
+  if(a.type==='order'){
+    if(a.steps){
+      html=pre+`<div class="steps">${a.items.map((x,i)=>`<div class="slotline"><span class="num">${i+1}</span>${slot(x)}</div>`).join('')}</div>`;
+      const sh=shuf(a.items,key);
+      p=pre+`<table class="p-tbl">${sh.map(x=>`<tr><td style="width:10%"></td><td>${esc(x)}</td></tr>`).join('')}</table>`;
+      ans=sh.map(x=>a.items.indexOf(x)+1).join(', ')+' (top to bottom)';
+      return {html,p,bank:a.items.slice(),ans,noBankPrint:true};
+    }
+    const fx=a.first?`<span class="fixed">${esc(a.first)}</span><span class="arr">→</span>`:'';
+    html=pre+`<div class="chain">${fx}${a.items.map(x=>slot(x)).join('<span class="arr">→</span>')}</div>`;
+    p=pre+`<p>${a.first?esc(a.first)+' → ':''}${a.items.map(()=>pline).join(' → ')}</p>`;
+    return {html,p,bank:a.items.concat(a.extra||[]),ans:(a.first?a.first+' → ':'')+a.items.join(' → ')};
+  }
+  if(a.type==='sort'){
+    html=pre+`<div class="bins">${a.bins.map(b=>`<div class="bin"><h4>${esc(b.name)}</h4><div class="drop" role="button" tabindex="0" aria-label="${esc(b.name)}" data-items="${esc(b.items.join('¦'))}"></div></div>`).join('')}</div>`;
+    p=pre+`<table class="p-tbl"><tr>${a.bins.map(b=>`<th>${esc(b.name)}</th>`).join('')}</tr><tr>${a.bins.map(()=>'<td class="blank"></td>').join('')}</tr></table>`;
+    bank=a.bins.flatMap(b=>b.items); ans=a.bins.map(b=>`<b>${esc(b.name)}:</b> ${b.items.map(esc).join('; ')}`).join(' · ');
+    return {html,p,bank,ans};
+  }
+  if(a.type==='gaps'){
+    const out=[];
+    const rep=f=>a.gaps.replace(/\{([^}|]+)(?:\|(\w+))?\}/g,(m,x,g)=>f(x,g));
+    html=pre+`<p class="gaps">${rep((x,g)=>{out.push(x);return slot(x,g)})}</p>`;
+    p=pre+`<p class="gaps">${rep(()=>pline)}</p>`;
+    return {html,p,bank:out.concat(a.extra||[]),ans:out.join(' · ')};
+  }
+  const qp=(qs,off=0)=>qs.map((q,i)=>`<div class="p-q"><p>${i+1+off}. ${q.q}</p>${q.opts?q.opts.map((o,j)=>`<div class="o">☐ ${letter(j)}. ${o}</div>`).join(''):`<div class="o">Answer: ${pline}${pline} ${q.unit||''}</div>`}</div>`).join('');
+  const qa=qs=>qs.map((q,i)=>`${i+1} ${q.opts?letter(q.a):(q.w||q.a+(q.unit?' '+q.unit:''))}`).join(' · ');
+  if(a.type==='quiz'||a.type==='calc') return {html:pre,p:pre+qp(a.qs),bank:[],ans:qa(a.qs)};
+  if(a.type==='sim') return {html:'',p:(SIMS[a.sim].print?SIMS[a.sim].print():'')+qp(a.qs||[]),bank:[],ans:qa(a.qs||[])};
+}
+
+/* progress */
+let DONE={};
+function markDone(k){if(DONE[k])return;DONE[k]=1;drawNav()}
+
+function quizBlock(card,qs,key,onAll){
+  const box=h('div','');let answered=0,right=0;
+  qs.forEach((q,i)=>{
+    const d=h('div','q',`<p>${i+1}. ${q.q}</p>`);
+    if(q.opts){
+      const o=h('div','opts');
+      q.opts.forEach((t,j)=>{const b=h('button','opt',`${letter(j)}. ${t}`);b.type='button';
+        b.onclick=()=>{if(d.dataset.done)return;d.dataset.done=1;answered++;const ok=j===q.a;if(ok)right++;b.classList.add(ok?'ok':'bad');if(!ok)o.children[q.a].classList.add('ok');
+          d.append(h('p','why',(ok?'✓ ':'✗ ')+(q.why||'')));if(answered===qs.length)onAll(right,qs.length)};o.append(b)});
+      d.append(o);
+    }else{
+      const w=h('div','calc-in',`<input id="in-${key}-${i}" inputmode="decimal" autocomplete="off" aria-label="answer ${i+1}"> <span>${q.unit||''}</span>`);
+      const b=h('button','btn ghost','Check');b.type='button';const inp=$('input',w);
+      const go=()=>{const v=parseFloat(inp.value.replace(',','.').replace(/\s/g,''));if(isNaN(v))return;const ok=Math.abs(v-q.a)<=(q.tol??Math.abs(q.a)*0.011+1e-9);
+        inp.className=ok?'ok':'bad';let y=$('.why',d);if(!y){y=h('p','why');d.append(y)}y.textContent=ok?'✓ '+(q.w||''):'✗ Try again. '+(q.hint||'');
+        if(ok&&!d.dataset.done){d.dataset.done=1;answered++;right++;if(answered===qs.length)onAll(right,qs.length)}};
+      b.onclick=go;inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});w.append(b);d.append(w);
+    }
+    box.append(d)});
+  card.append(box);
+}
+
+function renderAct(a,key){
+  const m=model(a,key);
+  const card=h('section','act');card.id='a-'+key;
+  card.append(h('div','act-h',`<h3>${a.title}</h3><span class="tag">${TYPE[a.type]}</span>`));
+  card.append(h('p','how',`${a.how||''}${a.mn?` <span lang="mn">· ${a.mn}</span>`:''}`));
+  const msg=h('span','msg');msg.setAttribute('role','status');
+  if(a.type==='quiz'||a.type==='calc'||a.type==='sim'){
+    if(m.html)card.append(h('div','',m.html));
+    if(a.type==='sim'){const s=h('div','sim');card.append(s);SIMS[a.sim].build(s,key)}
+    if(a.qs&&a.qs.length)quizBlock(card,a.qs,key,(r,n)=>{msg.textContent=`Score: ${r} / ${n}`;msg.className='msg '+(r===n?'ok':'bad');REC(key,r,n,true)});
+    const again=h('button','btn ghost','Try again');again.type='button';again.onclick=()=>{card.replaceWith(renderAct(a,key))};
+    const c=h('div','ctrl');c.append(again,msg);card.append(c);return card;
+  }
+  const body=h('div','',m.html);card.append(body);
+  const bank=h('div','bank');bank.setAttribute('aria-label','word bank');
+  shuf(m.bank,key).forEach(t=>{const c=h('button','chip',esc(t));c.type='button';c.dataset.v=t;c.draggable=true;bank.append(c)});
+  card.append(bank);
+  let sel=null,drag=null;
+  const tg=()=>$$('.slot,.drop',card);
+  const setSel=c=>{if(sel)sel.classList.remove('sel');sel=c;if(c)c.classList.add('sel');tg().forEach(t=>t.classList.toggle('hot',!!c))};
+  const clear=()=>{$$('.chip',card).forEach(c=>c.classList.remove('ok','bad'));msg.textContent='';msg.className='msg'};
+  const place=(c,t)=>{if(t.classList.contains('slot')){const old=$('.chip',t);if(old&&old!==c)bank.append(old)}t.append(c);setSel(null);clear()};
+  card.addEventListener('click',e=>{
+    const c=e.target.closest('.chip');
+    if(c){if(c.parentElement===bank)setSel(sel===c?null:c);else if(sel&&sel!==c)place(sel,c.parentElement);else{bank.append(c);setSel(null);clear()}return}
+    const t=e.target.closest('.slot,.drop');if(t&&sel)place(sel,t)});
+  card.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.slot,.drop')){e.preventDefault();if(sel)place(sel,e.target)}});
+  card.addEventListener('dragstart',e=>{const c=e.target.closest('.chip');if(c){drag=c;try{e.dataTransfer.setData('text/plain',c.dataset.v)}catch(x){}}});
+  card.addEventListener('dragover',e=>{if(drag&&e.target.closest('.slot,.drop,.bank'))e.preventDefault()});
+  card.addEventListener('drop',e=>{const t=e.target.closest('.slot,.drop,.bank');if(!drag||!t)return;e.preventDefault();if(t===bank){bank.append(drag);clear()}else place(drag,t);drag=null});
+  const check=h('button','btn','Check');check.type='button';
+  check.onclick=()=>{clear();let total=0,good=0,bad=0;const used={},groups={};
+    const slots=$$('.slot',card);slots.forEach(s=>{if(s.dataset.g)(groups[s.dataset.g]=groups[s.dataset.g]||[]).push(s.dataset.a)});
+    slots.forEach(s=>{total++;const c=$('.chip',s);if(!c)return;let ok;
+      if(s.dataset.g){const k=s.dataset.g+'|'+c.dataset.v,n=groups[s.dataset.g].filter(x=>x===c.dataset.v).length;ok=(used[k]||0)<n;used[k]=(used[k]||0)+1}
+      else ok=c.dataset.v===s.dataset.a;
+      c.classList.add(ok?'ok':'bad');ok?good++:bad++});
+    $$('.drop',card).forEach(d=>{const it=d.dataset.items.split('¦');total+=it.length;$$('.chip',d).forEach(c=>{const ok=it.includes(c.dataset.v);c.classList.add(ok?'ok':'bad');ok?good++:bad++})});
+    const all=good===total&&!bad;msg.textContent=all?`All correct! ${good} / ${total}`:`${good} / ${total} correct. Fix the red ones and check again.`;msg.className='msg '+(all?'ok':'bad');REC(key,good,total,all)};
+  const reset=h('button','btn ghost','Reset');reset.type='button';reset.onclick=()=>{$$('.slot .chip,.drop .chip',card).forEach(c=>bank.append(c));setSel(null);clear()};
+  const show=h('button','btn ghost','Show answers');show.type='button';
+  show.onclick=()=>{NOTE_SHOWN(key);reset.onclick();const take=v=>$$('.chip',bank).find(c=>c.dataset.v===v);
+    $$('.slot',card).forEach(s=>{const c=take(s.dataset.a);if(c)s.append(c)});$$('.drop',card).forEach(d=>d.dataset.items.split('¦').forEach(v=>{const c=take(v);if(c)d.append(c)}))};
+  const c=h('div','ctrl');c.append(check,reset,show,msg);card.append(c);
+  return card;
+}
+
+/* navigation */
+let cur={u:0,t:0};
+function drawNav(){
+  const tabs=$('#tabs'),tp=$('#topics');tabs.innerHTML='';tp.innerHTML='';
+  UNITS.forEach((u,i)=>{const b=h('button','tab',esc(u.name));b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',i===cur.u);b.onclick=()=>go(i,0);tabs.append(b)});
+  UNITS[cur.u].topics.forEach((t,i)=>{const done=t.acts.filter((a,j)=>DONE[t.id+'-'+j]).length;
+    const b=h('button','topic',`${esc(t.short)} <span class="st">${done?'★'.repeat(done):''}</span>`);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',i===cur.t);b.onclick=()=>go(cur.u,i);tp.append(b)});
+}
+function go(u,t,keepHash){cur={u,t};const U=UNITS[u],T=U.topics[t];
+  document.documentElement.style.setProperty('--u',U.color);
+  drawNav();const main=$('#main');main.innerHTML='';
+  main.append(h('div','intro',`<h2>${esc(T.name)}</h2><p>${T.goal} <span lang="mn">· ${T.mn}</span></p>`));
+  T.acts.forEach((a,j)=>main.append(renderAct(a,T.id+'-'+j)));
+  main.append(h('p','foot','Tap a word, then tap the space where it belongs. Tap a placed word to send it back. · Үгээ дараад, тохирох хоосон зайг дарна.'));
+  if(!keepHash){try{history.replaceState(null,'','#t'+T.id)}catch(e){location.hash='t'+T.id}}
+  window.scrollTo(0,0);
+}
+function fromHash(){const id=(location.hash||'').replace('#t','');for(let u=0;u<UNITS.length;u++){const t=UNITS[u].topics.findIndex(x=>x.id===id);if(t>=0)return go(u,t,true)}go(0,0,true)}
+
+/* print view: used to make the PDF worksheets */
+window.buildPrint=function(ui,withAns){
+  const U=UNITS[ui];document.body.classList.add('print');
+  let out=U.topics.map(T=>`<section class="p-topic"><div class="p-head"><h2>${esc(T.name)}</h2><div>${esc(U.name)} · Name: ____________________ Class: ________ Date: ____________</div></div>`+
+    T.acts.map((a,j)=>{const k=T.id+'-'+j,m=model(a,k);
+      return `<div class="p-act"><h3>${j+1}. ${a.title} <small>(${TYPE[a.type]})</small></h3><div class="how">${a.pHow||a.how||''}${a.mn?' · '+a.mn:''}</div>${m.p}${m.bank.length&&!m.noBankPrint?`<div class="p-bank">${shuf(m.bank,k).map(x=>`<span>${esc(x)}</span>`).join(' ')}</div>`:''}</div>`}).join('')+'</section>').join('');
+  if(withAns)out+=`<section class="p-topic p-ans"><div class="p-head"><h2>${esc(U.name)} · Answer key (teacher)</h2></div>`+U.topics.map(T=>`<h3>${esc(T.name)}</h3>`+T.acts.map((a,j)=>`<p><b>${j+1}. ${a.title}:</b> ${model(a,T.id+'-'+j).ans}</p>`).join('')).join('')+'</section>';
+  $('#pwrap').innerHTML=out;
+};
+const INK='#1d2a2c';
+function arrow(x1,y1,x2,y2,c,w){w=w||4;const a=Math.atan2(y2-y1,x2-x1),s=w*2.6,bx=x2-Math.cos(a)*s,by=y2-Math.sin(a)*s,px=Math.sin(a)*s*0.6,py=-Math.cos(a)*s*0.6;
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><polygon points="${x2},${y2} ${bx+px},${by+py} ${bx-px},${by-py}" fill="${c}"/>`}
+const bone=(x1,y1,x2,y2,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#8d7b58" stroke-width="${w+3}" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#f4ecd8" stroke-width="${w}" stroke-linecap="round"/>`;
+const em=(x,y,t,s)=>`<text x="${x}" y="${y}" font-size="${s||24}" text-anchor="middle">${t}</text>`;
+const cap=(x,y,t,s,anchor)=>`<text x="${x}" y="${y}" font-size="${s||12}" font-weight="700" fill="${INK}" text-anchor="${anchor||'middle'}">${t}</text>`;
+
+FIG.resp={vb:'0 0 440 360',alt:'The human respiratory system with eight numbered parts',draw:()=>{
+  let rings='';for(let y=104;y<=152;y+=8)rings+=`<line x1="212" y1="${y}" x2="228" y2="${y}" stroke="#5a7fa6" stroke-width="2"/>`;
+  let ribs='';for(let y=178;y<=268;y+=22)ribs+=`<path d="M238 ${y} Q285 ${y-16} 318 ${y+6}" fill="none" stroke="#9c8a63" stroke-width="5" stroke-linecap="round"/>`;
+  const sacs=(x,y)=>[[0,0],[8,-5],[9,6],[1,9],[-7,6]].map(([a,b])=>`<circle cx="${x+a}" cy="${y+b}" r="5" fill="#fff" stroke="#c9616d" stroke-width="1.5"/>`).join('');
+  return `<path d="M108 125 Q108 98 150 94 L290 94 Q332 98 332 125 L340 345 L100 345 Z" fill="#f6e3d3" stroke="#c9a88c" stroke-width="2"/>
+  <rect x="196" y="66" width="48" height="32" fill="#f6e3d3"/><circle cx="220" cy="40" r="34" fill="#f6e3d3" stroke="#c9a88c" stroke-width="2"/><circle cx="232" cy="34" r="2.5" fill="${INK}"/><path d="M252 38 q9 5 0 11" fill="none" stroke="#c9a88c" stroke-width="2"/>
+  <path d="M202 150 Q150 150 134 215 Q124 282 160 292 Q202 297 206 250 Z" fill="#f4a9b0" stroke="#c9616d" stroke-width="2"/>
+  <path d="M238 150 Q290 150 306 215 Q316 282 280 292 Q238 297 234 250 Z" fill="#f4a9b0" stroke="#c9616d" stroke-width="2"/>${ribs}
+  <rect x="207" y="76" width="26" height="20" rx="5" fill="#f2b866" stroke="#b07a1e" stroke-width="2"/>
+  <rect x="212" y="96" width="16" height="64" fill="#dfeaf5" stroke="#5a7fa6" stroke-width="2"/>${rings}
+  <path d="M220 158 L176 190 M220 158 L264 190" stroke="#5a7fa6" stroke-width="9" stroke-linecap="round" fill="none"/>
+  <path d="M176 190 L154 222 M176 190 L168 240 M176 190 L190 226 M264 190 L286 220 M264 190 L272 244 M264 190 L250 226" stroke="#5a7fa6" stroke-width="4" stroke-linecap="round" fill="none"/>
+  ${sacs(150,230)}${sacs(166,250)}${sacs(274,254)}
+  <path d="M116 310 Q220 262 324 310" fill="none" stroke="#a0522d" stroke-width="8" stroke-linecap="round"/>`}};
+
+FIG.alveolus={vb:'0 0 440 300',alt:'One air sac next to a blood capillary, with two arrows showing gases moving',draw:()=>{
+  let cells='';[60,120,180,240,300,360].forEach((x,i)=>cells+=`<ellipse cx="${x}" cy="222" rx="19" ry="12" fill="${i<2?'#8e3b46':i<4?'#c23b3b':'#e8413c'}" stroke="#6b1f26" stroke-width="1.5"/><ellipse cx="${x}" cy="222" rx="8" ry="4" fill="#00000022"/>`);
+  let o2='';[[150,60],[190,45],[240,70],[280,50],[210,95],[260,105],[170,105],[300,90],[230,130]].forEach(([x,y])=>o2+=`<circle cx="${x}" cy="${y}" r="4.5" fill="#2b7bd6"/>`);
+  let co2='';[[140,90],[320,60]].forEach(([x,y])=>co2+=`<circle cx="${x}" cy="${y}" r="4.5" fill="#7a7a7a"/>`);
+  [[50,205],[100,238],[150,206]].forEach(([x,y])=>co2+=`<circle cx="${x}" cy="${y}" r="4" fill="#7a7a7a"/>`);
+  [[330,206],[385,238]].forEach(([x,y])=>o2+=`<circle cx="${x}" cy="${y}" r="4" fill="#2b7bd6"/>`);
+  return `<rect x="196" y="0" width="48" height="34" fill="#eaf4fb"/><ellipse cx="220" cy="92" rx="150" ry="76" fill="#eaf4fb" stroke="#e7b48c" stroke-width="10"/><rect x="200" y="8" width="40" height="22" fill="#eaf4fb"/>
+  <line x1="196" y1="0" x2="196" y2="22" stroke="#e7b48c" stroke-width="8"/><line x1="244" y1="0" x2="244" y2="22" stroke="#e7b48c" stroke-width="8"/>
+  <rect x="20" y="196" width="400" height="52" rx="26" fill="#fbe1df" stroke="#c0392b" stroke-width="6"/>${cells}${o2}${co2}
+  ${arrow(185,140,185,205,'#2b7bd6',5)}${arrow(255,205,255,140,'#7a7a7a',5)}
+  ${cap(220,278,'blood flows this way →',12)}
+  <circle cx="30" cy="290" r="4.5" fill="#2b7bd6"/>${cap(40,294,'oxygen particle',11,'start')}<circle cx="320" cy="290" r="4.5" fill="#7a7a7a"/>${cap(330,294,'carbon dioxide',11,'start')}`}};
+
+FIG.chest={vb:'0 0 440 300',alt:'Chest showing ribs, lungs and diaphragm',draw:(st)=>{
+  const inn=st!=='out',s=inn?1.1:0.9,dy=inn?-8:6;
+  let ribs='';for(let i=0;i<4;i++){const y=95+i*36+dy;ribs+=`<path d="M${128-(inn?12:0)} ${y+10} Q175 ${y-12} 214 ${y}" fill="none" stroke="#9c8a63" stroke-width="6" stroke-linecap="round"/><path d="M${312+(inn?12:0)} ${y+10} Q265 ${y-12} 226 ${y}" fill="none" stroke="#9c8a63" stroke-width="6" stroke-linecap="round"/>`}
+  const dia=inn?'M100 258 Q220 238 340 258':'M112 250 Q220 178 328 250';
+  return `<rect x="212" y="20" width="16" height="70" fill="#dfeaf5" stroke="#5a7fa6" stroke-width="2"/>
+  <ellipse cx="${220-52*s}" cy="${160}" rx="${42*s}" ry="${72*s}" fill="#f4a9b0" stroke="#c9616d" stroke-width="2"/><ellipse cx="${220+52*s}" cy="160" rx="${42*s}" ry="${72*s}" fill="#f4a9b0" stroke="#c9616d" stroke-width="2"/>${ribs}
+  <rect x="216" y="70" width="8" height="150" fill="#9c8a63" opacity=".5"/>
+  <path d="${dia}" fill="none" stroke="#a0522d" stroke-width="9" stroke-linecap="round"/>
+  ${inn?arrow(250,8,250,62,'#2b7bd6',6):arrow(250,62,250,8,'#7a7a7a',6)}${cap(262,40,inn?'air in':'air out',13,'start')}
+  ${inn?arrow(70,150,40,130,'#1f8a4c',4)+arrow(370,150,400,130,'#1f8a4c',4)+arrow(220,268,220,292,'#1f8a4c',4):arrow(40,130,70,150,'#1f8a4c',4)+arrow(400,130,370,150,'#1f8a4c',4)+arrow(220,292,220,262,'#1f8a4c',4)}`}};
+
+FIG.peas={vb:'0 0 440 300',alt:'Two insulated flasks with thermometers, one with live peas and one with dead peas',draw:()=>{
+  const flask=(cx,live)=>{let peas='';[[-30,250],[-10,252],[10,251],[30,249],[-20,236],[0,238],[20,236],[-8,222],[10,223]].forEach(([a,b])=>{peas+=`<circle cx="${cx+a}" cy="${b}" r="9" fill="${live?'#7cb342':'#a39a78'}" stroke="${live?'#4b7a22':'#6f6850'}" stroke-width="1.5"/>`;if(live)peas+=`<path d="M${cx+a+6} ${b-6} q6 -8 1 -13" fill="none" stroke="#f1f8e4" stroke-width="2.5" stroke-linecap="round"/>`});
+    return `<rect x="${cx-72}" y="118" width="144" height="160" rx="16" fill="#eadfbf" stroke="#a89660" stroke-width="2" stroke-dasharray="6 4"/>
+    <path d="M${cx-14} 70 L${cx-14} 130 L${cx-52} 248 Q${cx-56} 264 ${cx-40} 264 L${cx+40} 264 Q${cx+56} 264 ${cx+52} 248 L${cx+14} 130 L${cx+14} 70 Z" fill="#f3fbff" stroke="#6b8794" stroke-width="2.5"/>${peas}
+    <rect x="${cx-3}" y="24" width="6" height="190" rx="3" fill="#fff" stroke="#777" stroke-width="1.5"/><rect x="${cx-1.2}" y="${live?80:130}" width="2.4" height="${live?130:80}" fill="#d62c2c"/><circle cx="${cx}" cy="214" r="5" fill="#d62c2c"/>
+    <ellipse cx="${cx}" cy="72" rx="20" ry="10" fill="#fff" stroke="#999" stroke-width="1.5"/><ellipse cx="${cx-9}" cy="68" rx="8" ry="6" fill="#fff" stroke="#bbb"/><ellipse cx="${cx+9}" cy="68" rx="8" ry="6" fill="#fff" stroke="#bbb"/>`};
+  return flask(120,true)+flask(320,false)+cap(120,294,'Flask A',13)+cap(320,294,'Flask B',13)}};
+
+FIG.blood={vb:'0 0 440 300',alt:'Blood seen through a microscope',draw:()=>{
+  let r='';[[80,90],[120,60],[160,95],[200,70],[70,150],[110,190],[150,150],[200,200],[230,120],[190,150],[120,235],[170,245],[235,170],[95,120]].forEach(([x,y])=>r+=`<circle cx="${x}" cy="${y}" r="17" fill="#e2574c" stroke="#a3322a" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="7" fill="#ee8f86"/>`);
+  const w=(x,y)=>`<circle cx="${x}" cy="${y}" r="26" fill="#ece6f7" stroke="#8d7fb8" stroke-width="2"/><path d="M${x-12} ${y-6} q6 -12 14 -4 q12 -2 8 10 q-2 12 -12 8 q-14 2 -10 -14 Z" fill="#7b5fc0"/>`;
+  return `<circle cx="150" cy="150" r="135" fill="#fff4cf" stroke="#444" stroke-width="5"/>${r}${w(150,200)}${w(215,235)}`}};
+
+FIG.foodweb={vb:'0 0 440 340',alt:'A food web in the Sonoran Desert',draw:()=>{
+  const n={pp:[110,300,'🌵','prickly pear cactus'],bb:[330,300,'🌼','brittlebrush'],kr:[110,200,'🐀','kangaroo rat'],gh:[330,200,'🦗','grasshopper'],rs:[110,105,'🐍','rattlesnake'],cl:[330,105,'🦎','collared lizard'],hk:[220,26,'🦅','hawk']};
+  const A=[['pp','kr'],['bb','kr'],['bb','gh'],['gh','cl'],['kr','rs'],['rs','hk'],['cl','hk']];
+  let s='';A.forEach(([a,b])=>{const [x1,y1]=n[a],[x2,y2]=n[b];const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,o=Math.min(84/Math.abs(ux||1e-9),28/Math.abs(uy||1e-9));
+    s+=arrow(x1+ux*o,y1+uy*o,x2-ux*o,y2-uy*o,'#555',3)});
+  Object.values(n).forEach(([x,y,e,t])=>{s+=`<rect x="${x-78}" y="${y-22}" width="156" height="40" rx="10" fill="#fff" stroke="#888" stroke-width="1.5"/>${em(x-56,y+6,e,22)}${cap(x-38,y+3,t,12.5,'start')}`});
+  return s}};
+
+FIG.saguaro={vb:'0 0 440 330',alt:'A saguaro cactus in the desert with five numbered features',draw:()=>{
+  let sp='';for(let y=95;y<=240;y+=14)sp+=`<path d="M198 ${y} l-7 -3 M242 ${y} l7 -3" stroke="#3d5c36" stroke-width="1.5"/>`;
+  for(let y=125;y<=165;y+=13)sp+=`<path d="M151 ${y} l-7 -3 M293 ${y-20} l7 -3" stroke="#3d5c36" stroke-width="1.5"/>`;
+  const fl=(x,y)=>`<circle cx="${x}" cy="${y}" r="9" fill="#fff" stroke="#bbb"/><circle cx="${x}" cy="${y}" r="3.5" fill="#f2c230"/>`;
+  return `<rect width="440" height="252" fill="#eaf5fb"/><circle cx="385" cy="48" r="24" fill="#f7cf4a"/><rect y="252" width="440" height="78" fill="#ead3a2"/><line x1="0" y1="252" x2="440" y2="252" stroke="#b9975a" stroke-width="2"/>
+  <path d="M220 256 Q150 262 70 272 M220 256 Q290 262 372 270 M220 256 Q180 270 120 288 M220 256 Q260 272 320 288 M220 256 L220 280" fill="none" stroke="#8a5a2b" stroke-width="3" stroke-linecap="round"/>
+  <path d="M202 185 H164 V122" fill="none" stroke="#5c9e52" stroke-width="26" stroke-linecap="round"/><path d="M238 165 H280 V100" fill="none" stroke="#5c9e52" stroke-width="26" stroke-linecap="round"/>
+  <rect x="200" y="62" width="40" height="194" rx="20" fill="#5c9e52"/><path d="M212 80 V250 M228 80 V250 M164 125 V180 M280 104 V160" stroke="#7fbf74" stroke-width="2"/>${sp}
+  <ellipse cx="220" cy="104" rx="9" ry="11" fill="#2b1d10"/>${fl(214,60)}${fl(230,62)}${fl(280,84)}${fl(164,106)}`}};
+
+FIG.habitats={vb:'0 0 440 320',alt:'A small local ecosystem with a tree, a flower, a stone and soil',draw:()=>`<rect width="440" height="232" fill="#eaf6ff"/><rect y="232" width="440" height="88" fill="#8a6239"/><rect y="226" width="440" height="12" fill="#6faa4c"/>
+  <rect x="92" y="120" width="26" height="110" fill="#7a5230"/><circle cx="105" cy="88" r="62" fill="#4f9a47"/><circle cx="62" cy="110" r="30" fill="#4f9a47"/><circle cx="150" cy="108" r="32" fill="#4f9a47"/>
+  <ellipse cx="78" cy="72" rx="7" ry="4" fill="#c0392b"/><circle cx="105" cy="172" r="5" fill="#222"/>
+  <line x1="250" y1="228" x2="250" y2="188" stroke="#3e7d32" stroke-width="4"/>${[0,72,144,216,288].map(a=>`<circle cx="${250+11*Math.cos(a*Math.PI/180)}" cy="${180+11*Math.sin(a*Math.PI/180)}" r="8" fill="#e56fb0"/>`).join('')}<circle cx="250" cy="180" r="6" fill="#f2c230"/>
+  <ellipse cx="345" cy="232" rx="40" ry="18" fill="#9aa0a3" stroke="#6d7376" stroke-width="2"/><path d="M335 246 q6 4 12 0 q6 -4 12 0" fill="none" stroke="#3b2a1a" stroke-width="3"/>
+  <path d="M180 278 q8 -8 16 0 q8 8 16 0 q8 -8 16 0" fill="none" stroke="#e39aa0" stroke-width="5" stroke-linecap="round"/>
+  <path d="M300 72 q-14 -16 -18 0 q4 14 18 0 q14 -16 18 0 q-4 14 -18 0" fill="#f29f3d" stroke="#8a4b08"/>`};
+
+FIG.lake={vb:'0 0 440 300',alt:'A lake covered by water hyacinth',draw:()=>{
+  let pl='';for(let x=18;x<=425;x+=27)pl+=`<ellipse cx="${x}" cy="108" rx="15" ry="8" fill="#3f9142" stroke="#2a6a2d"/><ellipse cx="${x+8}" cy="100" rx="10" ry="6" fill="#57ad55" stroke="#2a6a2d"/>${x%54<27?`<circle cx="${x}" cy="94" r="5" fill="#9b6fd0"/>`:''}`;
+  const fish=(x,y,dead)=>`<g transform="translate(${x} ${y})${dead?' rotate(180)':''}"><ellipse rx="22" ry="10" fill="#f0a23c" stroke="#a5651a"/><polygon points="20,0 34,-9 34,9" fill="#f0a23c" stroke="#a5651a"/>${dead?'<path d="M-14 -4 l5 5 m0 -5 l-5 5" stroke="#222" stroke-width="1.6"/>':'<circle cx="-12" cy="-2" r="2" fill="#222"/>'}</g>`;
+  return `<rect width="440" height="112" fill="#eaf6ff"/><rect y="110" width="440" height="190" fill="#3b6f8e"/><rect y="110" width="440" height="60" fill="#5a93b3"/>
+  <circle cx="390" cy="34" r="22" fill="#f7cf4a"/><path d="M372 50 L330 96 M382 58 L356 98 M362 42 L300 92" stroke="#f2b61b" stroke-width="3" stroke-dasharray="7 5"/>
+  <path d="M52 92 L128 92 L116 108 L64 108 Z" fill="#8a5a2b" stroke="#5c3a17" stroke-width="2"/><line x1="90" y1="92" x2="90" y2="56" stroke="#5c3a17" stroke-width="3"/><path d="M90 58 L118 80 L90 80 Z" fill="#fff" stroke="#888"/>
+  ${pl}${fish(300,200,true)}${fish(210,240,true)}
+  <path d="M120 300 q-6 -30 6 -44 M134 300 q4 -24 -8 -36 M108 300 q-10 -18 -4 -30" fill="none" stroke="#7d8a4a" stroke-width="4" stroke-linecap="round"/>`}};
+
+FIG.triangle={vb:'0 0 440 320',alt:'The food triangle with four levels',draw:()=>{
+  const ex=y=>(y-20)*(180/280),lev=(y1,y2,c)=>`<polygon points="${220-ex(y1)},${y1} ${220+ex(y1)},${y1} ${220+ex(y2)},${y2} ${220-ex(y2)},${y2}" fill="${c}" stroke="#777" stroke-width="1.5"/>`;
+  return lev(20,90,'#f8d2d6')+lev(90,160,'#fde0b5')+lev(160,230,'#d7efc6')+lev(230,300,'#f6ecbd')+em(220,78,'🍬🍟',19)+em(220,136,'🍗🐟🥚🧀',22)+em(220,206,'🍎🥕🥦🍊🍅',23)+em(220,278,'🍚🍞🍝🥖🌾',26)}};
+
+FIG.smoke={vb:'0 0 440 320',alt:'What four substances in tobacco smoke do to the body',draw:()=>`
+  <rect x="150" y="92" width="140" height="210" rx="34" fill="#f6e3d3" stroke="#c9a88c" stroke-width="2"/><rect x="204" y="70" width="32" height="30" fill="#f6e3d3"/><circle cx="220" cy="46" r="32" fill="#f6e3d3" stroke="#c9a88c" stroke-width="2"/>
+  <path d="M202 34 q8 -14 20 -8 q16 -4 16 10 q2 12 -12 10 q-10 6 -18 -2 q-10 -2 -6 -10 Z" fill="#f2a7b5" stroke="#b4687a"/>
+  <rect x="250" y="56" width="42" height="7" fill="#fff" stroke="#888"/><rect x="286" y="56" width="6" height="7" fill="#d9534f"/><path d="M296 52 q10 -10 0 -20 q-10 -10 4 -22" fill="none" stroke="#999" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="194" cy="160" rx="24" ry="42" fill="#f4a9b0" stroke="#c9616d" stroke-width="2"/><ellipse cx="246" cy="160" rx="24" ry="42" fill="#f4a9b0" stroke="#c9616d" stroke-width="2"/>
+  <circle cx="186" cy="150" r="7" fill="#5b4636"/><circle cx="200" cy="176" r="5" fill="#5b4636"/>
+  <path d="M220 190 q-14 -14 -8 4 q4 10 8 14 q4 -4 8 -14 q6 -18 -8 -4" fill="#d62c2c"/><path d="M220 208 V282" stroke="#d62c2c" stroke-width="6"/>
+  <ellipse cx="220" cy="250" rx="10" ry="6" fill="#8e3b46" stroke="#5c1f28"/>
+  <circle cx="368" cy="238" r="46" fill="#fff" stroke="#555" stroke-width="2"/><path d="M340 222 q10 -16 24 -4 q12 -14 26 2 M342 252 q14 14 26 0 q14 12 24 -4" fill="none" stroke="#c9616d" stroke-width="3" stroke-dasharray="9 6"/>
+  ${cap(368,300,'air sacs (magnified)',11)}${cap(150,20,'addiction',11.5,'end')}${cap(142,205,'cancer',11.5,'end')}${cap(206,315,'haemoglobin carries less oxygen',11.5)}${cap(368,182,'walls break down',11.5)}`};
+
+FIG.arm={vb:'0 0 440 320',alt:'The bones and muscles of the arm',draw:(st)=>{
+  const bent=st!=='straight';
+  const R=bent?[168,186,332,166]:[170,192,250,276],U=bent?[158,202,334,186]:[156,202,236,284],H=bent?[352,176]:[252,292],bi=bent?[194,183]:[183,207];
+  return `<polygon points="70,34 132,50 122,100 84,88" fill="#f4ecd8" stroke="#8d7b58" stroke-width="2.5"/>
+  ${bone(124,66,160,194,13)}${bone(U[0],U[1],U[2],U[3],9)}${bone(R[0],R[1],R[2],R[3],9)}
+  <circle cx="${H[0]}" cy="${H[1]}" r="17" fill="#f6e3d3" stroke="#c9a88c" stroke-width="2"/>
+  <path d="M112 70 Q${bent?108:88} 140 147 204 Q${bent?128:120} 140 112 70 Z" fill="#c8504a" stroke="#8c2e29" stroke-width="2"/>
+  <path d="M132 62 Q${bent?222:196} 118 ${bi[0]} ${bi[1]} Q${bent?178:176} 124 132 62 Z" fill="#e0685f" stroke="#8c2e29" stroke-width="2"/>
+  <path d="M132 62 L124 50 M136 64 L132 50" stroke="#9a9a9a" stroke-width="3" stroke-linecap="round"/><path d="M${bi[0]-4} ${bi[1]-8} L${bi[0]} ${bi[1]}" stroke="#9a9a9a" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="160" cy="196" r="6" fill="#fff" stroke="#555" stroke-width="2"/>`}};
+
+FIG.modelarm={vb:'0 0 440 300',alt:'A model arm with a newton meter and a hanging mass',draw:(a)=>{a=a||{hook:1,load:1};const hx=80+a.hook*80,F=a.load*40/(a.hook*10);
+  let hooks='';for(let k=1;k<=4;k++)hooks+=`<circle cx="${80+k*80}" cy="226" r="5" fill="#fff" stroke="#333" stroke-width="2"/>${cap(80+k*80-9,212,k+'0 cm',11,'end')}`;
+  return `<rect x="20" y="270" width="110" height="12" fill="#888"/><rect x="68" y="40" width="20" height="230" fill="#c9a36b" stroke="#7a5a2a" stroke-width="2"/>
+  <rect x="76" y="218" width="336" height="16" rx="6" fill="#e2c08a" stroke="#7a5a2a" stroke-width="2"/><circle cx="80" cy="226" r="7" fill="#333"/>${hooks}
+  <line x1="400" y1="234" x2="400" y2="258" stroke="#333" stroke-width="2"/><rect x="${388-a.load*3}" y="258" width="${24+a.load*6}" height="${14+a.load*8}" fill="#6b7785" stroke="#333"/>${cap(400,298,'load '+a.load+' N',11)}
+  <line x1="${hx}" y1="220" x2="${hx}" y2="150" stroke="#333" stroke-width="2"/><rect x="${hx-13}" y="70" width="26" height="82" rx="5" fill="#f7f1c9" stroke="#333" stroke-width="2"/><line x1="${hx}" y1="70" x2="${hx}" y2="40" stroke="#333" stroke-width="2"/>
+  ${arrow(hx+26,120,hx+26,60,'#1f8a4c',4)}<rect x="${hx-52}" y="12" width="104" height="26" rx="6" fill="#1d2a2c"/><text x="${hx}" y="30" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${F.toFixed(F%1?2:1)} N</text>
+  ${cap(40,30,'elbow',11)}${cap(40,44,'(pivot) ↓',11)}`}};
+
+/* charts: a = {kind:'bar'|'line', cats, series:[{name,color,vals}], ymax, ystep, ylab, xlab} */
+FIG.chart={vb:'0 0 440 290',alt:'Chart of the data in the table',draw:(a)=>{
+  const x0=52,x1=428,y0=232,y1=34,Y=v=>y0-(v/a.ymax)*(y0-y1),n=a.cats.length,bw=(x1-x0)/n;let s='';
+  for(let v=0;v<=a.ymax+1e-9;v+=a.ystep)s+=`<line x1="${x0}" y1="${Y(v)}" x2="${x1}" y2="${Y(v)}" stroke="#ddd"/><text x="${x0-6}" y="${Y(v)+4}" font-size="10.5" text-anchor="end" fill="${INK}">${+v.toFixed(2)}</text>`;
+  s+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" stroke="${INK}" stroke-width="1.5"/><line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y1}" stroke="${INK}" stroke-width="1.5"/>`;
+  const PX=i=>a.xs?x0+12+(a.xs[i]-a.xs[0])/(a.xs[a.xs.length-1]-a.xs[0])*(x1-x0-24):x0+bw*(i+.5);
+  a.cats.forEach((c,i)=>{const cx=PX(i);String(c).split('\n').forEach((ln,j)=>s+=`<text x="${cx}" y="${y0+14+j*11}" font-size="10" text-anchor="middle" fill="${INK}">${ln}</text>`)});
+  a.series.forEach((se,k)=>{
+    if(a.kind==='line'){s+=`<polyline fill="none" stroke="${se.color}" stroke-width="3" points="${se.vals.map((v,i)=>`${PX(i)},${Y(v)}`).join(' ')}"/>`+se.vals.map((v,i)=>`<circle cx="${PX(i)}" cy="${Y(v)}" r="4.5" fill="${se.color}" stroke="#fff" stroke-width="1.5"/>`).join('')}
+    else{const w=bw*0.8/a.series.length;se.vals.forEach((v,i)=>s+=`<rect x="${x0+bw*i+bw*0.1+w*k}" y="${Y(v)}" width="${w-1.5}" height="${y0-Y(v)}" fill="${se.color}"/>`)}
+    s+=`<rect x="${x0+8+k*190}" y="8" width="12" height="12" fill="${se.color}"/><text x="${x0+25+k*190}" y="19" font-size="11.5" font-weight="700" fill="${INK}">${se.name}</text>`});
+  s+=`<text x="14" y="${(y0+y1)/2}" font-size="11" font-weight="700" fill="${INK}" text-anchor="middle" transform="rotate(-90 14 ${(y0+y1)/2})">${a.ylab}</text><text x="${(x0+x1)/2}" y="284" font-size="11" font-weight="700" fill="${INK}" text-anchor="middle">${a.xlab||''}</text>`;
+  return s}};
+
+/* ---------- simulations ---------- */
+const two=(name,a,b,la,lb)=>`<div class="p-fig" style="grid-template-columns:1fr 1fr"><div>${figSVG(name,null,a)}<p style="text-align:center;margin:0"><b>${la}</b></p></div><div>${figSVG(name,null,b)}<p style="text-align:center;margin:0"><b>${lb}</b></p></div></div>`;
+function toggleSim(host,fig,states){ // states: [{id,label,note}]
+  const f=h('div','fig'),c=h('div','sim-ctrl'),n=h('p','sim-note');n.setAttribute('role','status');
+  const set=s=>{f.innerHTML=figSVG(fig,null,s.id);n.innerHTML=s.note;$$('button',c).forEach(b=>b.className='btn'+(b.dataset.id===String(s.id)?'':' ghost'))};
+  states.forEach(s=>{const b=h('button','btn ghost',s.label);b.type='button';b.dataset.id=s.id;b.onclick=()=>set(s);c.append(b)});
+  host.append(c,f,n);set(states[0]);
+}
+SIMS.breathing={build:host=>toggleSim(host,'chest',[
+  {id:'in',label:'Breathe in',note:'Intercostal muscles and diaphragm muscles <b>contract</b> → ribs move up and out, diaphragm moves down → volume of the chest <b>increases</b> → pressure <b>decreases</b> → air moves <b>in</b>.'},
+  {id:'out',label:'Breathe out',note:'Muscles <b>relax</b> → ribs move down and in, diaphragm becomes domed → volume of the chest <b>decreases</b> → pressure <b>increases</b> → air moves <b>out</b>.'}]),
+  print:()=>two('chest','in','out','Picture A','Picture B')};
+SIMS.arm={build:host=>toggleSim(host,'arm',[
+  {id:'bent',label:'Bend the arm',note:'The <b>biceps contracts</b> (gets shorter and fatter) and pulls the radius up. The <b>triceps relaxes</b>.'},
+  {id:'straight',label:'Straighten the arm',note:'The <b>triceps contracts</b> and pulls the ulna down. The <b>biceps relaxes</b> (gets longer and thinner).'}]),
+  print:()=>two('arm','bent','straight','Picture A','Picture B')};
+SIMS.moment={build:host=>{const st={hook:1,load:1},f=h('div','fig'),c=h('div','sim-ctrl'),n=h('p','sim-note');
+  const draw=()=>{f.innerHTML=figSVG('modelarm',null,st);n.textContent=`Newton meter on hook ${st.hook} (${st.hook*10} cm from the elbow), load ${st.load} N at 40 cm. Force needed = ${(st.load*40/(st.hook*10)).toFixed(2)} N (model values, ignoring the weight of the radius).`;
+    $$('button',c).forEach(b=>b.className='btn'+((b.dataset.k==='hook'&&+b.dataset.v===st.hook)||(b.dataset.k==='load'&&+b.dataset.v===st.load)?'':' ghost'))};
+  [1,2,3,4].forEach(k=>{const b=h('button','btn ghost','Hook '+k);b.type='button';b.dataset.k='hook';b.dataset.v=k;b.onclick=()=>{st.hook=k;draw()};c.append(b)});
+  [1,2].forEach(k=>{const b=h('button','btn ghost','Load '+k+' N');b.type='button';b.dataset.k='load';b.dataset.v=k;b.onclick=()=>{st.load=k;draw()};c.append(b)});
+  host.append(c,f,n);draw()},
+  print:()=>`<div class="p-fig"><div>${figSVG('modelarm',null,{hook:1,load:1})}</div><div><p>The newton meter can be moved to hook 1, 2, 3 or 4 (10, 20, 30, 40 cm from the elbow). The load hangs 40 cm from the elbow.</p><p><b>Rule:</b> force × its distance from the pivot = load × its distance from the pivot.</p></div></div>`};
+const DDT=[['plankton','🦠',16,1,'16 plankton. Each one has taken in 1 dot of DDT from the water.'],['small fish','🐟',4,4,'Each small fish ate 4 plankton. The DDT is not broken down, so it stays in the fish.'],['large fish','🐠',2,8,'Each large fish ate 2 small fish.'],['fish-eating bird','🦅',1,16,'The bird ate both large fish. All the DDT is now in one body.']];
+SIMS.ddt={build:host=>{let step=0;const f=h('div','fig'),c=h('div','sim-ctrl'),n=h('p','sim-note');
+  const draw=()=>{const [nm,e,cnt,d,note]=DDT[step];let s='';const per=cnt>8?8:cnt,w=440/per;
+    for(let i=0;i<cnt;i++){const cx=w*(i%per+.5),cy=cnt>8?70+Math.floor(i/per)*110:120;s+=em(cx,cy,e,cnt>8?30:cnt>2?46:60);
+      for(let k=0;k<d;k++)s+=`<circle cx="${cx-((Math.min(d,8)-1)*5)+ (k%8)*10}" cy="${cy+16+Math.floor(k/8)*11}" r="4" fill="#d62c2c"/>`}
+    f.innerHTML=`<svg viewBox="0 0 440 240" role="img" aria-label="${cnt} ${nm}, each with ${d} red dots of DDT">${s}${cap(220,228,cnt+' × '+nm+' · '+d+' red dot'+(d>1?'s':'')+' of DDT in each',13)}</svg>`;
+    n.textContent=note;next.textContent=step<3?'Next step: '+DDT[step+1][0]+' feed':'Start again'};
+  const next=h('button','btn','');next.type='button';next.onclick=()=>{step=(step+1)%4;draw()};c.append(next);host.append(c,f,n);draw()},
+  print:()=>`<p><b>A model food chain:</b> 16 plankton each take in 1 dot of DDT from the water. Each small fish eats 4 plankton. Each large fish eats 2 small fish. One fish-eating bird eats both large fish. DDT is not broken down.</p><p style="font-size:20pt;margin:4pt 0">🦠 → 🐟 → 🐠 → 🦅</p>`};
+const FOODS=[['bread','🍞',1],['potato','🥔',1],['rice','🍚',1],['cheese','🧀',0],['egg','🥚',0],['chicken','🍗',0]];
+SIMS.starch={build:host=>{const t=h('div','tile'),n=h('p','sim-note','Tap a food to add two drops of iodine solution. Iodine solution is orange-brown.');
+  FOODS.forEach(([nm,e,pos])=>{const b=h('button','food',`<span class="em">${e}</span><span>${nm}</span><span class="dropc"></span>`);b.type='button';
+    b.onclick=()=>{$('.dropc',b).style.background=pos?'#14143a':'#c9772b';b.setAttribute('aria-label',nm+': iodine is '+(pos?'blue-black':'orange-brown'));n.textContent=`${nm}: the iodine solution ${pos?'turned blue-black':'stayed orange-brown'}.`};t.append(b)});
+  host.append(t,n)},
+  print:()=>`<table class="p-tbl"><tr><th>Food</th><th>Colour after adding iodine solution</th><th>Contains starch? (yes / no)</th></tr>${FOODS.map(([nm,e,pos])=>`<tr><td>${e} ${nm}</td><td>${pos?'blue-black':'orange-brown'}</td><td></td></tr>`).join('')}</table>`};
+UNITS.push({name:'Unit 1 · Respiration',color:'#c8463c',topics:[
+{id:'1-1',short:'1.1 Respiratory system',name:'1.1 The human respiratory system',goal:'Name the parts of the respiratory system and say what each part does.',mn:'Амьсгалын эрхтэн тогтолцооны хэсгүүдийг нэрлэж, үүргийг нь хэлнэ.',acts:[
+ {type:'label',title:'Where does the air go?',how:'Put each name on the correct number.',mn:'Нэр бүрийг зөв дугаарт байрлуул.',fig:'resp',extra:['oesophagus'],items:[
+  {a:'larynx (voicebox)',x:380,y:62,tx:233,ty:86},{a:'trachea',x:56,y:108,tx:213,ty:128},{a:'bronchus',x:56,y:165,tx:194,ty:177},{a:'bronchiole',x:400,y:118,tx:285,ty:218},
+  {a:'air sacs',x:40,y:225,tx:146,ty:232},{a:'lung',x:40,y:290,tx:146,ty:276},{a:'rib',x:402,y:200,tx:317,ty:206},{a:'diaphragm',x:400,y:336,tx:300,ty:300}]},
+ {type:'order',title:'The journey of air into the lungs',how:'Put the parts in the order that air passes through them.',mn:'Агаар дамжих дарааллаар байрлуул.',first:'nose or mouth',items:['trachea','bronchus','bronchiole','air sacs']},
+ {type:'match',title:'What is each part for?',how:'Match each part to its job.',mn:'Хэсэг бүрийг үүрэгтэй нь тааруул.',pairs:[
+  ['trachea','carries air from the throat towards the lungs'],['rings of cartilage','keep the trachea open'],['larynx','contains the vocal cords, which make sounds'],['bronchioles','carry air deep into the lungs'],['air sacs','where gas exchange happens']]},
+ {type:'quiz',title:'Check what you know',how:'Choose the correct answer. You will see why straight away.',mn:'Зөв хариултыг сонго.',qs:[
+  {q:'Where does respiration happen?',opts:['Only in cells in your lungs','Inside all the cells in your body','Only in your blood'],a:1,why:'Every living cell respires to release energy.'},
+  {q:'What does respiration do?',opts:['It releases energy from food','It uses up energy','It moves air into the lungs'],a:0,why:'Respiration releases energy from glucose. Moving air is breathing.'},
+  {q:'You can feel hard rings at the front of your neck. What are they made of?',opts:['Bone','Muscle','Cartilage'],a:2,why:'Rings of cartilage hold the trachea open.'},
+  {q:'What makes the sound when you hum?',opts:['Your vocal cords vibrate','Your lungs vibrate','Your ribs vibrate'],a:0,why:'The vocal cords are in the larynx (voicebox).'}]}
+]},
+{id:'1-2',short:'1.2 Gas exchange',name:'1.2 Gas exchange',goal:'Describe how oxygen and carbon dioxide move between the air sacs and the blood.',mn:'Хүчилтөрөгч, нүүрсхүчлийн хий цулцан ба цусны хооронд хэрхэн шилжихийг тайлбарлана.',acts:[
+ {type:'label',title:'Inside one air sac',how:'Blue dots are oxygen particles. Grey dots are carbon dioxide particles. Label the picture.',mn:'Зургийг тайлбарла.',fig:'alveolus',items:[
+  {a:'air inside the air sac',x:36,y:36,tx:118,ty:78},{a:'wall of the air sac',x:412,y:28,tx:351,ty:55},{a:'wall of the capillary',x:422,y:150,tx:384,ty:196},
+  {a:'red blood cell',x:96,y:266,tx:118,ty:228},{a:'oxygen diffuses into the blood',x:52,y:150,tx:183,ty:172},{a:'carbon dioxide diffuses out of the blood',x:392,y:118,tx:257,ty:172}]},
+ {type:'gaps',title:'Gas exchange in words',how:'Complete the sentences.',mn:'Өгүүлбэрийг гүйцээ.',extra:['nitrogen','breathing'],
+  gaps:'In the lungs, {oxygen} moves from the air sacs into the {blood}. At the same time, {carbon dioxide} moves from the blood into the air sacs. The gases move by {diffusion}. The walls of the air sacs and the capillaries are only one {cell} thick, so the gases do not have far to travel.'},
+ {type:'sort',title:'Inspired air or expired air?',how:'Inspired air is breathed in. Expired air is breathed out. Sort the facts.',mn:'Амьсгалсан ба гаргасан агаарын шинжийг ангил.',bins:[
+  {name:'Inspired air (breathed in)',items:['more oxygen','less carbon dioxide','limewater stays clear for longer']},{name:'Expired air (breathed out)',items:['less oxygen','more carbon dioxide','limewater goes cloudy quickly']}]},
+ {type:'quiz',title:'Think like a scientist: why are air sacs so small?',how:'In an experiment, dye was put into 8 large holes in one dish of jelly and 32 small holes in another dish. The total volume of the holes was the same.',mn:'Туршилтын тухай асуултад хариул.',qs:[
+  {q:'In which dish does the jelly become coloured faster?',opts:['8 large holes','32 small holes','Both the same'],a:1,why:'The small holes have a larger total surface touching the jelly, so more dye diffuses at once.'},
+  {q:'What do the holes represent?',opts:['Blood capillaries','Air sacs','Red blood cells'],a:1,why:'The dye represents oxygen and the jelly represents the blood around the air sacs.'},
+  {q:'Why is it better to have many tiny air sacs?',opts:['They give a larger surface area, so oxygen diffuses into the blood faster','They hold more air than large ones','They stop carbon dioxide leaving'],a:0,why:'Many small sacs have a much bigger surface area than a few large ones of the same volume.'},
+  {q:'Which sentence about diffusion is correct?',opts:['Oxygen particles move into the blood because they know the cells need them','Particles move randomly, so more of them end up moving from where there are many to where there are fewer','The air sac pumps oxygen into the blood'],a:1,why:'Particles do not “want” anything. Their random movement spreads them out.'}]},
+ {type:'quiz',title:'Lungs of different mammals',how:'Use the table to answer.',mn:'Хүснэгтийг ашигла.',table:[['Mammal','Body mass in g','Total surface area of air sacs in m²'],['mouse','20','0.1'],['rat','300','0.8'],['rabbit','400','8'],['fox','20 000','40'],['sheep','68 000','60'],['human','80 000','70']],qs:[
+  {q:'Which mammal has the largest surface area of air sacs?',opts:['sheep','fox','human'],a:2,why:'70 m² is the largest value.'},
+  {q:'What is the relationship?',opts:['The greater the body mass, the greater the surface area of the air sacs','The greater the body mass, the smaller the surface area','There is no pattern'],a:0,why:'Bigger mammals have more cells that need oxygen.'}]}
+]},
+{id:'1-3',short:'1.3 Breathing',name:'1.3 Breathing',goal:'Explain how muscles change the volume and pressure of the chest to move air in and out.',mn:'Булчингууд цээжний эзлэхүүн, даралтыг өөрчилж агаарыг хэрхэн хөдөлгөхийг тайлбарлана.',acts:[
+ {type:'sim',sim:'breathing',title:'Watch the chest move',how:'Press the buttons and watch the ribs, the lungs and the diaphragm. Then answer.',pHow:'Compare picture A and picture B. Then answer.',mn:'Товчийг дарж хавирга, уушги, өрцийн хөдөлгөөнийг ажигла.',qs:[
+  {q:'Which picture or button shows the diaphragm pulled down and flatter?',opts:['Breathing in (picture A)','Breathing out (picture B)'],a:0,why:'When its muscles contract, the diaphragm is pulled downwards.'},
+  {q:'What happens to the volume of the chest when you breathe in?',opts:['It increases','It decreases','It stays the same'],a:0,why:'The ribs move up and out and the diaphragm moves down.'},
+  {q:'Why does air move into the lungs?',opts:['The lungs suck it in with their own muscles','The pressure inside the chest becomes lower than outside','Air is pushed in by the diaphragm'],a:1,why:'A bigger volume means lower pressure, so air moves in. The lungs have no muscles of their own.'}]},
+ {type:'sort',title:'Breathing in or breathing out?',how:'Sort the statements.',mn:'Өгүүлбэрүүдийг ангил.',bins:[
+  {name:'Breathing in',items:['intercostal muscles contract','diaphragm muscles contract','ribs move up and out','volume of the chest increases','pressure in the lungs decreases']},
+  {name:'Breathing out',items:['intercostal muscles relax','diaphragm muscles relax','ribs move down and in','volume of the chest decreases','pressure in the lungs increases']}]},
+ {type:'order',steps:true,title:'How we breathe in, step by step',how:'Put the steps in the correct order.',pHow:'Number the steps 1 to 5 in the correct order.',mn:'Алхмуудыг зөв дараалалд оруул.',items:['The intercostal muscles and diaphragm muscles contract.','The ribs move up and out, and the diaphragm moves down.','The volume inside the chest increases.','The pressure inside the chest decreases.','Air moves down the trachea into the lungs.']},
+ {type:'match',title:'The syringe and balloon model',how:'A balloon inside a syringe is a model of breathing. Match each part of the model to the part of the body it represents.',mn:'Загварын хэсэг бүрийг биеийн хэсэгтэй тааруул.',pairs:[['balloon','lungs'],['tube through the bung','trachea'],['plunger','diaphragm'],['wall of the syringe','rib cage']]},
+ {type:'calc',title:'How much air can musicians breathe out?',how:'Sofia and Zara measured the volume of air that musicians pushed out in one breath. Calculate the means.',mn:'Дунджийг тооцоол.',table:[['Group','Results in cm³'],['boys who play wind instruments','2100, 1965, 2005'],['boys who play stringed instruments','1865, 1950'],['girls who play stringed instruments','1905, 1910, 1885'],['girls who play wind instruments','1950']],qs:[
+  {q:'Mean for boys who play wind instruments',a:2023.3,tol:1,unit:'cm³',w:'(2100 + 1965 + 2005) ÷ 3 = 2023.3 cm³',hint:'Add the three values, then divide by 3.'},
+  {q:'Mean for boys who play stringed instruments',a:1907.5,tol:0.6,unit:'cm³',w:'(1865 + 1950) ÷ 2 = 1907.5 cm³',hint:'There are only two values.'},
+  {q:'Mean for girls who play stringed instruments',a:1900,tol:0.6,unit:'cm³',w:'(1905 + 1910 + 1885) ÷ 3 = 1900 cm³',hint:'Add the three values, then divide by 3.'},
+  {q:'Which change would improve the experiment most?',opts:['Collect results from more people','Measure how fast each person can run','Use a smaller bottle'],a:0,why:'Only one girl played a wind instrument. More people give more reliable results.'}]}
+]},
+{id:'1-4',short:'1.4 Respiration',name:'1.4 Respiration',goal:'Use the word equation for aerobic respiration and tell respiration apart from breathing.',mn:'Агаарт амьсгалын үгэн тэгшитгэлийг хэрэглэж, амьсгалах ба эсийн амьсгалыг ялгана.',acts:[
+ {type:'gaps',title:'Build the word equation',how:'Aerobic respiration happens in the mitochondria of every cell and releases energy. Put the substances in the equation.',mn:'Үгэн тэгшитгэлийг бүтээ.',extra:['nitrogen','haemoglobin'],
+  gaps:'{glucose|r} + {oxygen|r} → {carbon dioxide|p} + {water|p}'},
+ {type:'label',title:'Do peas respire? The apparatus',how:'Soaked peas start to germinate. Label the apparatus used to find out if they release heat.',mn:'Туршилтын багажийг тайлбарла.',fig:'peas',items:[
+  {a:'thermometer',x:36,y:36,tx:116,ty:42},{a:'cotton wool',x:222,y:40,tx:141,ty:70},{a:'insulating material',x:222,y:150,tx:192,ty:165},{a:'live, germinating peas',x:20,y:226,tx:90,ty:248},{a:'dead peas',x:420,y:226,tx:350,ty:248}]},
+ {type:'sort',title:'Breathing, gas exchange or respiration?',how:'These three words are easy to mix up. Sort the statements.',mn:'Гурван ойлголтыг ялга.',bins:[
+  {name:'Breathing',items:['muscles move air in and out of the lungs','uses the diaphragm and intercostal muscles']},
+  {name:'Gas exchange',items:['oxygen diffuses into the blood','happens in the air sacs']},
+  {name:'Respiration',items:['releases energy from glucose','happens in every living cell','happens in mitochondria']}]},
+ {type:'quiz',title:'The peas experiment',how:'One flask has live, germinating peas. The other has dead peas. The temperature in each flask is measured every hour.',mn:'Вандуйн туршилтын асуултад хариул.',qs:[
+  {q:'Which flask gets warmer?',opts:['The flask with live peas','The flask with dead peas','Both the same'],a:0,why:'Live peas respire. Some of the energy released from glucose is released as heat.'},
+  {q:'Why is the flask of dead peas needed?',opts:['To use up spare peas','As a control, to show that the temperature rise is caused by living peas','To keep the other flask warm'],a:1,why:'Everything is the same except whether the peas are alive.'},
+  {q:'What is the variable that is changed?',opts:['The temperature','Whether the peas are alive or dead','The time'],a:1,why:'The temperature is the variable that is measured.'},
+  {q:'A student writes “Respiration produces energy in the lungs.” What is wrong?',opts:['Nothing is wrong','Energy is released, not produced, and it happens in every cell','Respiration only happens in plants'],a:1,why:'Energy cannot be made. Respiration releases it from glucose in all cells.'}]}
+]},
+{id:'1-5',short:'1.5 Blood',name:'1.5 Blood',goal:'Name the parts of blood and explain how each part is suited to its job.',mn:'Цусны бүрэлдэхүүн хэсгүүдийг нэрлэж, үүрэгт нь хэрхэн зохицсоныг тайлбарлана.',acts:[
+ {type:'label',title:'Blood under the microscope',how:'Label the picture.',mn:'Зургийг тайлбарла.',fig:'blood',extra:['haemoglobin'],items:[
+  {a:'red blood cell',x:350,y:50,tx:210,ty:66},{a:'plasma',x:360,y:115,tx:266,ty:142},{a:'white blood cell',x:360,y:185,tx:240,ty:226},{a:'nucleus',x:350,y:262,tx:219,ty:239}]},
+ {type:'sort',title:'Which part of the blood?',how:'Sort the facts.',mn:'Баримтуудыг ангил.',bins:[
+  {name:'Red blood cells',items:['carry oxygen','contain haemoglobin','have no nucleus']},{name:'White blood cells',items:['destroy pathogens','make antibodies','have a nucleus']},{name:'Plasma',items:['pale yellow liquid','carries dissolved glucose and carbon dioxide']}]},
+ {type:'order',steps:true,title:'How a white blood cell kills a bacterium',how:'Put the steps of phagocytosis in order.',pHow:'Number the steps 1 to 4.',mn:'Алхмуудыг дараалалд оруул.',items:['A white blood cell finds a bacterium.','The cell pushes its cytoplasm around the bacterium.','The bacterium is trapped inside the white blood cell.','Chemicals kill and digest the bacterium.']},
+ {type:'calc',title:'Rats at high altitude',how:'There is less oxygen at high altitude. Scientists counted the red blood cells of two groups of rats for 20 days.',mn:'Өгөгдлийг ашиглан хариул.',fig:'chart',
+  figArg:{kind:'line',cats:[1,3,7,15,20],xs:[1,3,7,15,20],ymax:12,ystep:2,ylab:'Red blood cell count',xlab:'Time in days',series:[{name:'rats at sea level',color:'#2b7bd6',vals:[6.5,7.0,6.5,6.5,7.0]},{name:'rats at high altitude',color:'#d62c2c',vals:[6.5,8.5,10.0,10.5,11.5]}]},
+  table:[['Time in days','1','3','7','15','20'],['Rats at sea level','6.5','7.0','6.5','6.5','7.0'],['Rats at high altitude','6.5','8.5','10.0','10.5','11.5']],qs:[
+  {q:'By how much did the red blood cell count of the rats at high altitude increase from day 1 to day 20?',a:5,tol:0.01,w:'11.5 − 6.5 = 5.0',hint:'Subtract the day 1 value from the day 20 value.'},
+  {q:'What was the mean rate of increase per day? (Day 1 to day 20 is 19 days.)',a:0.26,tol:0.015,unit:'per day',w:'5.0 ÷ 19 = 0.26 per day',hint:'Divide the increase by the number of days.'},
+  {q:'Why did the count go up?',opts:['The rats ate more food','With less oxygen in the air, more red blood cells are needed to carry enough oxygen to the cells','High places are colder'],a:1,why:'More red blood cells means more haemoglobin to carry oxygen for respiration.'},
+  {q:'Why was a group of rats kept at sea level?',opts:['For comparison, to show that the change was caused by altitude','Because there was no room on the mountain','To give them a rest'],a:0,why:'The sea-level rats are a control group.'}]},
+ {type:'gaps',title:'Blood in a paragraph',how:'Complete the paragraph.',mn:'Догол мөрийг гүйцээ.',extra:['oxyhaemoglobin'],
+  gaps:'Blood contains a pale yellow liquid called {plasma}. Red blood cells transport {oxygen} from the lungs to the cells, using a red pigment called {haemoglobin}. White blood cells contain a {nucleus}. They destroy pathogens such as {bacteria}. Some of them make chemicals called {antibodies}.'}
+]}
+]});
+UNITS.push({name:'Unit 4 · Ecosystems',color:'#2f8a57',topics:[
+{id:'4-1',short:'4.1 Sonoran Desert',name:'4.1 The Sonoran Desert',goal:'Describe how organisms in a desert ecosystem interact with each other and with their environment.',mn:'Цөлийн экосистемийн организмууд хоорондоо болон орчинтойгоо хэрхэн харилцан үйлчлэхийг тайлбарлана.',acts:[
+ {type:'label',title:'How the saguaro cactus fits into the desert',how:'Label the features of the saguaro cactus.',mn:'Сагуаро кактусын онцлогуудыг тайлбарла.',fig:'saguaro',items:[
+  {a:'flowers – pollinated by bats and insects',x:340,y:30,tx:288,ty:82},{a:'nest hole made by a woodpecker',x:110,y:40,tx:214,ty:101},{a:'spines – protect it from being eaten',x:50,y:150,tx:146,ty:150},
+  {a:'green stem – makes food by photosynthesis',x:390,y:200,tx:238,ty:210},{a:'wide, shallow roots – capture rainwater',x:50,y:305,tx:112,ty:268}]},
+ {type:'sort',title:'Who eats what? Read the food web',how:'The arrows show the direction in which energy passes. Sort the organisms.',mn:'Хүнсний сүлжээг уншаад организмуудыг ангил.',fig:'foodweb',bins:[
+  {name:'Producers',items:['prickly pear cactus','brittlebrush']},{name:'Herbivores (eat plants)',items:['kangaroo rat','grasshopper']},{name:'Carnivores (eat animals)',items:['rattlesnake','collared lizard','hawk']}]},
+ {type:'order',title:'Build a food chain',how:'Use the food web in the activity above. Build a food chain with four organisms.',mn:'Дөрвөн организмтай хүнсний хэлхээ бүтээ.',first:'brittlebrush',items:['grasshopper','collared lizard','hawk'],extra:['kangaroo rat']},
+ {type:'match',title:'Habitats in the desert',how:'Match each organism to its habitat.',mn:'Организм бүрийг амьдрах орчинтой нь тааруул.',pairs:[
+  ['desert ant','underneath rocks and soil, and on the soil surface'],['sap beetle','inside saguaro flowers'],['kangaroo rat','in a burrow, coming out at night'],['elf owl','in an old woodpecker hole in a saguaro'],['saguaro cactus','dry, open desert']]},
+ {type:'sort',title:'Not all interactions are about food',how:'Sort the interactions.',mn:'Харилцан үйлчлэлүүдийг ангил.',bins:[
+  {name:'Feeding',items:['a rattlesnake eats a kangaroo rat','a grasshopper eats brittlebrush','a hawk catches a lizard']},
+  {name:'Not feeding',items:['a woodpecker makes a nest hole in a saguaro','insects pollinate cactus flowers','an elf owl nests in an old woodpecker hole']}]}
+]},
+{id:'4-2',short:'4.2 Different ecosystems',name:'4.2 Different ecosystems',goal:'Describe habitats and interactions in different ecosystems, including one near your school.',mn:'Өөр өөр экосистемийн амьдрах орчин, харилцан үйлчлэлийг тодорхойлно.',acts:[
+ {type:'label',title:'Habitats in a local ecosystem',how:'One ecosystem has many habitats. Label the six habitats in the picture.',mn:'Зураг дээрх зургаан амьдрах орчныг тайлбарла.',fig:'habitats',items:[
+  {a:'in the air',x:405,y:36,tx:306,ty:70},{a:'on leaves',x:26,y:36,tx:76,ty:70},{a:'on the tree trunk',x:26,y:170,tx:100,ty:172},{a:'in a flower',x:215,y:140,tx:247,ty:176},{a:'under a stone',x:412,y:190,tx:350,ty:244},{a:'in the soil',x:120,y:300,tx:192,ty:279}]},
+ {type:'sort',title:'Three unusual ecosystems',how:'Sort the facts.',mn:'Баримтуудыг гурван экосистемд ангил.',bins:[
+  {name:'🌳 Mangrove forest',items:['trees with roots in sea water','young fish hide among the roots']},{name:'🧊 Arctic sea ice',items:['polar bears hunt seals','algae grow under the ice']},{name:'🌋 Hydrothermal vent',items:['completely dark, deep in the ocean','bacteria are the producers']}]},
+ {type:'order',title:'A food chain with no sunlight',how:'At a hydrothermal vent, bacteria use energy from chemicals in the hot water. Zooplankton eat bacteria. Sea anemones eat zooplankton. Crabs eat sea anemones.',mn:'Хүнсний хэлхээг бүтээ.',first:'bacteria',items:['zooplankton','sea anemone','crab'],extra:['seaweed']},
+ {type:'calc',title:'Do mangroves help fish on coral reefs?',how:'Ecologists measured the mass of four species of fish on reefs with mangroves on the shore and on reefs with no mangroves.',mn:'Диаграмм, хүснэгтийг ашиглан хариул.',fig:'chart',
+  figArg:{kind:'bar',cats:['striped\nparrotfish','blue-striped\ngrunt','yellowtail','schoolmaster'],ymax:7000,ystep:1000,ylab:'Mass of fish in kg per km²',series:[{name:'mangroves on shore',color:'#2f8a57',vals:[2170,447,6715,1898]},{name:'no mangroves',color:'#c9a227',vals:[1530,288,3098,1767]}]},
+  table:[['Species of fish','Mangroves on shore','No mangroves'],['striped parrotfish','2170','1530'],['blue-striped grunt','447','288'],['yellowtail','6715','3098'],['schoolmaster','1898','1767']],qs:[
+  {q:'Which species has the largest mass where there are mangroves?',opts:['striped parrotfish','yellowtail','schoolmaster'],a:1,why:'6715 kg per km² is the tallest bar.'},
+  {q:'How much greater is the mass of striped parrotfish where there are mangroves?',a:640,tol:0.5,unit:'kg per km²',w:'2170 − 1530 = 640 kg per km²',hint:'Subtract.'},
+  {q:'How many times greater is the mass of yellowtail where there are mangroves? Give one decimal place.',a:2.2,tol:0.06,unit:'times',w:'6715 ÷ 3098 = 2.2 times',hint:'Divide the larger number by the smaller.'},
+  {q:'What is the best explanation?',opts:['Young fish shelter among mangrove roots, safe from predators, so more survive','Mangroves make the sea warmer','Fish eat mangrove trees'],a:0,why:'One ecosystem (the mangrove forest) affects another (the coral reef).'}]},
+ {type:'gaps',title:'The tropical rainforest',how:'Complete the paragraph.',mn:'Догол мөрийг гүйцээ.',extra:['producers'],
+  gaps:'Rainforests provide {habitats} and food for many species of animal. On the forest floor, fungi break down dead leaves and animal waste. These fungi are {decomposers}. They release {nutrients} that help the plants to grow. All the plants, animals and fungi interact with each other and with the non-living parts of their {environment}. This network of interactions is the rainforest {ecosystem}.'}
+]},
+{id:'4-3',short:'4.3 Intruders',name:'4.3 Intruders in an ecosystem',goal:'Explain how a new species can affect other organisms and the whole ecosystem.',mn:'Шинэ зүйл бусад организм болон экосистемд хэрхэн нөлөөлөхийг тайлбарлана.',acts:[
+ {type:'label',title:'Water hyacinth on Lake Victoria',how:'Water hyacinth came from South America. On Lake Victoria nothing eats it. Label what happens.',mn:'Нуурт юу болж байгааг тайлбарла.',fig:'lake',items:[
+  {a:'fishing boats cannot move',x:30,y:44,tx:84,ty:88},{a:'water hyacinth covers the surface',x:200,y:40,tx:207,ty:100},{a:'sunlight cannot reach the water below',x:290,y:26,tx:343,ty:82},
+  {a:'less oxygen in the water, so fish die',x:405,y:230,tx:312,ty:202},{a:'water plants get no light',x:40,y:262,tx:118,ty:272}]},
+ {type:'sort',title:'Native or introduced?',how:'A native species lives naturally in a place. An introduced species was brought there by people.',mn:'Унаган ба нутагшуулсан зүйлийг ангил.',bins:[
+  {name:'Native species',items:['kiwi in New Zealand','northern quoll in Australia','beaver in North America','water hyacinth in South America']},
+  {name:'Introduced species',items:['stoat in New Zealand','cane toad in Australia','beaver in Tierra del Fuego','water hyacinth in Lake Victoria']}]},
+ {type:'order',steps:true,title:'The cane toad story',how:'Put the events in order.',pHow:'Number the events 1 to 5.',mn:'Үйл явдлыг дараалалд оруул.',items:['Beetles damage sugar cane in northern Australia.','In 1935, 101 cane toads are brought from South America to eat the beetles.','Nothing in Australia can eat the poisonous toads safely, so they breed rapidly.','Predators such as northern quolls eat cane toads and die.','The numbers of quolls and other rare animals fall.']},
+ {type:'match',title:'Plan an investigation: can quolls learn?',how:'Scientists feed quolls small sausages of toad meat that make them sick but do not kill them. Hypothesis: this helps to stop quolls eating cane toads. Match each part of the plan.',mn:'Туршилтын төлөвлөгөөний хэсгүүдийг тааруул.',pairs:[
+  ['variable to change','whether the quolls are fed toad sausages'],['variable to measure','how many quolls attack cane toads'],['variable to keep the same','the area where the quolls live'],['control group','quolls that are not fed sausages']]},
+ {type:'quiz',title:'Why do some species become invasive?',how:'Choose the best answer.',mn:'Хамгийн зөв хариултыг сонго.',qs:[
+  {q:'Water hyacinth is not a problem in South America. Why?',opts:['It is too cold there','Herbivores there eat it and keep its numbers down','It does not grow in rivers'],a:1,why:'In its native ecosystem it has natural consumers.'},
+  {q:'Buffelgrass was planted in Arizona and now spreads through the Sonoran Desert, taking water and nutrients. What is its effect?',opts:['It only affects animals that eat it','It competes with native plants, so it also affects animals that depend on those plants','It has no effect'],a:1,why:'Species affect each other in more ways than feeding.'},
+  {q:'Why is it very hard to get rid of an introduced species?',opts:['It reproduces quickly, spreads widely and has no natural predators','It is protected by law','It only lives for one year'],a:0,why:'Every individual would have to be found and removed.'},
+  {q:'Someone suggests bringing brown bears to Tierra del Fuego to eat the beavers. Is this a good idea?',opts:['Yes, bears only eat beavers','No, the bears could become a new invasive species and harm native animals'],a:1,why:'Cane toads and stoats were also introduced to control pests.'}]}
+]},
+{id:'4-4',short:'4.4 Bioaccumulation',name:'4.4 Bioaccumulation',goal:'Explain why a substance such as DDT becomes more concentrated along a food chain.',mn:'DDT зэрэг бодис хүнсний хэлхээний дагуу яагаад өтгөрдөгийг тайлбарлана.',acts:[
+ {type:'sim',sim:'ddt',title:'Follow the DDT up the food chain',how:'Each red dot is a tiny amount of DDT. Press the button to let each animal feed, and count the dots.',pHow:'Each red dot is a tiny amount of DDT. Work out the answers from the description.',mn:'Улаан цэг бүр бага хэмжээний DDT. Тоолж хариул.',qs:[
+  {q:'How many dots of DDT are in each small fish?',a:4,tol:0.01,w:'4 plankton × 1 dot = 4 dots',hint:'Each small fish eats 4 plankton.'},
+  {q:'How many dots are in each large fish?',a:8,tol:0.01,w:'2 small fish × 4 dots = 8 dots',hint:'Each large fish eats 2 small fish.'},
+  {q:'How many dots are in the bird?',a:16,tol:0.01,w:'2 large fish × 8 dots = 16 dots',hint:'The bird eats both large fish.'},
+  {q:'The total amount of DDT stays the same. Why does each animal have more as you go up the chain?',opts:['The DDT is shared between fewer and fewer animals','Animals make DDT in their bodies','DDT grows like a living thing'],a:0,why:'DDT is not broken down, so it all ends up in the few animals at the top.'}]},
+ {type:'match',title:'Real data from a lake',how:'DDT was sprayed on water. The food chain is: protoctists → shrimps → minnows → cormorants. Match each one to its DDT concentration in parts per million (ppm).',mn:'Организм бүрийг DDT-ийн агууламжтай нь тааруул.',pairs:[['water','0.000 05 ppm'],['protoctists','0.04 ppm'],['shrimps','0.16 ppm'],['minnows','0.50 ppm'],['cormorants','26.40 ppm']]},
+ {type:'calc',title:'How many times greater?',how:'Use the DDT concentrations.',mn:'Тооцоол.',table:[['','water','protoctists','shrimps','minnows','cormorants'],['DDT in ppm','0.000 05','0.04','0.16','0.50','26.40']],qs:[
+  {q:'How many times greater is the concentration in a cormorant than in a minnow?',a:52.8,tol:0.3,unit:'times',w:'26.40 ÷ 0.50 = 52.8 times',hint:'Divide 26.40 by 0.50.'},
+  {q:'How many times greater is the concentration in a cormorant than in protoctists?',a:660,tol:1,unit:'times',w:'26.40 ÷ 0.04 = 660 times',hint:'Divide 26.40 by 0.04.'},
+  {q:'DDT made the shells of birds’ eggs thin. Which birds were harmed most?',opts:['Birds that eat seeds','Birds at the top of food chains, such as fish-eating birds','Birds that live in deserts'],a:1,why:'Top predators have the highest concentration of DDT.'}]},
+ {type:'sort',title:'Persistent or biodegradable?',how:'DDT is a persistent insecticide. Some newer insecticides are biodegradable.',mn:'Хоёр төрлийн шавж устгагчийн шинжийг ангил.',bins:[
+  {name:'DDT (persistent)',items:['stays in the environment for many years','builds up in an animal’s body','gets more concentrated along a food chain']},
+  {name:'Biodegradable insecticide',items:['is broken down by microorganisms','does not build up in animals','does not show biomagnification']}]},
+ {type:'gaps',title:'The key words of this topic',how:'Complete the paragraph.',mn:'Түлхүүр үгсээр гүйцээ.',extra:['biodegradable','producer'],
+  gaps:'DDT is an {insecticide}. It is {persistent}, which means it is not broken down. It stays in an animal’s body for its whole life, so the amount builds up. This is called {bioaccumulation}. At each step of a food chain the concentration gets higher. This is called {biomagnification}. The {top predator} has the highest concentration.'}
+]}
+]});
+UNITS.push({name:'Unit 7 · Diet and growth',color:'#c06a10',topics:[
+{id:'7-1',short:'7.1 Nutrients',name:'7.1 Nutrients',goal:'List the nutrients, say why you need each one, and test foods for starch.',mn:'Шим тэжээлийн бодисуудыг нэрлэж, хэрэгцээг тайлбарлаж, цардуулыг илрүүлнэ.',acts:[
+ {type:'sim',sim:'starch',title:'Test foods for starch',how:'Tap each food to add iodine solution. Blue-black means starch is present.',pHow:'The table shows the results of testing six foods with iodine solution. Complete the last column, then answer.',mn:'Хүнс бүр дээр иодын уусмал дусааж цардуул байгаа эсэхийг шалга.',qs:[
+  {q:'Which foods contain starch?',opts:['bread, potato and rice','cheese, egg and chicken','all six foods'],a:0,why:'Only these three turned the iodine solution blue-black.'},
+  {q:'What do the foods that contain starch have in common?',opts:['They come from animals','They come from plants','They are all white'],a:1,why:'Plants store carbohydrate as starch.'},
+  {q:'Why is the test done on a white tile?',opts:['The colour change is easy to see','White tiles are cleaner','Iodine only works on white'],a:0,why:'Orange-brown and blue-black both show clearly against white.'},
+  {q:'“The iodine turned blue-black” is a…',opts:['result','conclusion'],a:0,why:'The conclusion is “this food contains starch”.'}]},
+ {type:'match',title:'Why do you need each nutrient?',how:'Match each nutrient to its function.',mn:'Шим тэжээлийн бодис бүрийг үүрэгтэй нь тааруул.',pairs:[
+  ['protein','for growth (making new cells)'],['carbohydrate','used in respiration to release energy'],['fat and oil','to release energy and to make an energy store under the skin'],['vitamin A','to help with night vision'],
+  ['vitamin C','to keep skin strong and able to heal quickly'],['vitamin D','to help absorb calcium'],['calcium','for strong bones and teeth'],['iron','to make haemoglobin']]},
+ {type:'sort',title:'Food or nutrient?',how:'A food is what is on your plate. A nutrient is a substance inside the food.',mn:'Хүнс ба шим тэжээлийн бодисыг ялга.',bins:[
+  {name:'Foods',items:['🍚 rice','🐟 fish','🥛 milk','🍞 bread']},{name:'Nutrients',items:['protein','starch','calcium','vitamin C']}]},
+ {type:'calc',title:'Read a nutrient table',how:'The table shows the nutrients in 100 g of each food.',mn:'Хүснэгтээс мэдээлэл олж хариул.',table:[['Food','Protein (g)','Fat and oil (g)','Carbohydrate (g)','Calcium (mg)','Vitamin C (mg)'],['brazil nuts','12','60','4','180','0'],['chapatis','8','13','50','70','0'],['chicken','29','7','0','0','0'],['fish','18','3','0','0','0'],['milk','3','4','5','120','1'],['orange','1','0','9','40','50'],['tomatoes','1','0','3','0','20']],qs:[
+  {q:'Which food contains the most protein?',opts:['fish','chicken','brazil nuts'],a:1,why:'Chicken has 29 g in 100 g.'},
+  {q:'Which food contains the most vitamin C?',opts:['tomatoes','milk','orange'],a:2,why:'An orange has 50 mg in 100 g.'},
+  {q:'How much fat is there in 200 g of milk?',a:8,tol:0.01,unit:'g',w:'4 g × 2 = 8 g',hint:'200 g is two lots of 100 g.'},
+  {q:'Who is right about brazil nuts? (1000 mg = 1 g)',opts:['Marcus: they contain more calcium than all the other nutrients together','Sofia: they contain more fat than all the other nutrients together'],a:1,why:'Fat is 60 g. The others add up to about 16 g, because 180 mg of calcium is only 0.18 g.'}]},
+ {type:'match',title:'What happens if a nutrient is missing?',how:'Match each missing part of the diet to the problem it causes.',mn:'Дутагдлыг үр дагавартай нь тааруул.',pairs:[['not enough vitamin C','scurvy (weak, bleeding gums)'],['not enough vitamin D','rickets (bones do not grow normally)'],['not enough iron','anaemia (tired, little energy)'],['not enough vitamin A','poor night vision'],['not enough fibre','constipation']]}
+]},
+{id:'7-2',short:'7.2 Balanced diet',name:'7.2 A balanced diet',goal:'Explain what a balanced diet is and why different people need different diets.',mn:'Тэнцвэртэй хооллолт гэж юу болох, хүн бүрийн хэрэгцээ яагаад ялгаатайг тайлбарлана.',acts:[
+ {type:'label',title:'The food triangle',how:'The bigger the area, the more of your diet that kind of food should make up. Label the four levels.',mn:'Хүнсний гурвалжны дөрвөн түвшнийг тайлбарла.',fig:'triangle',items:[
+  {a:'sweets and fried foods – not too many',x:350,y:36,tx:238,ty:62},{a:'meat, fish, eggs, pulses, dairy – for protein',x:390,y:112,tx:284,ty:126},
+  {a:'fresh fruit and vegetables – for minerals, vitamins and fibre',x:412,y:190,tx:330,ty:198},{a:'rice, bread, pasta – for starch and fibre',x:30,y:238,tx:92,ty:268}]},
+ {type:'calc',title:'How much fibre is in the meal?',how:'The table shows the grams of fibre in 100 g of food.',mn:'Эслэгийн хэмжээг тооцоол.',table:[['Food','apples','beans','brown bread','white bread','chicken','eggs','mutton','rice','spinach'],['Fibre (g per 100 g)','2','5','7','4','0','0','0','3','6']],qs:[
+  {q:'Which foods contain no fibre?',opts:['chicken, eggs and mutton','apples, beans and rice','brown bread and white bread'],a:0,why:'Foods from animals contain no fibre. Fibre comes from plants.'},
+  {q:'How much fibre is in a meal of 200 g chicken, 200 g rice and 100 g spinach?',a:12,tol:0.01,unit:'g',w:'0 + (2 × 3) + 6 = 12 g',hint:'200 g of rice has twice as much fibre as 100 g.'},
+  {q:'How much more fibre is in 100 g of brown bread than in 100 g of white bread?',a:3,tol:0.01,unit:'g',w:'7 − 4 = 3 g',hint:'Subtract.'}]},
+ {type:'sort',title:'Who needs more energy?',how:'Different people need different amounts of energy from their food.',mn:'Хэнд илүү их энерги хэрэгтэйг ангил.',bins:[
+  {name:'Needs more energy',items:['⚽ a footballer playing a match','a teenager who is growing fast','a person who is very active every day']},
+  {name:'Needs less energy',items:['📺 a person watching the match','a man aged 50 who has stopped growing','a person who sits for most of the day']}]},
+ {type:'gaps',title:'A balanced diet in words',how:'Complete the paragraph.',mn:'Догол мөрийг гүйцээ.',extra:['vitamins','muscles'],
+  gaps:'A {balanced} diet contains all the different {nutrients} and the right amount of {energy}. Too much sugar can make your {teeth} decay. Too much fat or carbohydrate can make you put on {weight}. Fibre keeps the digestive system healthy and prevents {constipation}.'},
+ {type:'quiz',title:'Check what you know',how:'Choose the correct answer.',mn:'Зөв хариултыг сонго.',qs:[
+  {q:'In science, what does the word “diet” mean?',opts:['Eating less to lose weight','All the food that a person eats each day','Only healthy food'],a:1,why:'Everyone has a diet. It can be balanced or not.'},
+  {q:'Why is brown rice better for you than white rice?',opts:['It contains more fibre','It contains more sugar','It contains more fat'],a:0,why:'Whole grains keep the fibre.'},
+  {q:'How can you get enough protein if you do not eat meat or fish?',opts:['Eat more sweets','Eat eggs, dairy products, beans and other pulses','Drink more water'],a:1,why:'These foods are all good sources of protein.'},
+  {q:'A man eats more energy than he uses every day. What happens?',opts:['His body stores the extra as fat and his weight increases','He gets taller','Nothing changes'],a:0,why:'Fat is the body’s energy store.'}]}
+]},
+{id:'7-3',short:'7.3 Growth and health',name:'7.3 Growth, development and health',goal:'Describe growth and development, and explain how smoking affects health.',mn:'Өсөлт, хөгжлийг тодорхойлж, тамхи эрүүл мэндэд хэрхэн нөлөөлөхийг тайлбарлана.',acts:[
+ {type:'label',title:'What does tobacco smoke do?',how:'Four substances in smoke harm the body in different ways. Put each substance next to the harm it does.',mn:'Утааны дөрвөн бодисыг хор нөлөөтэй нь тааруулж байрлуул.',fig:'smoke',items:[
+  {a:'nicotine',x:40,y:52,tx:205,ty:40},{a:'tar',x:40,y:150,tx:185,ty:151},{a:'carbon monoxide',x:56,y:268,tx:211,ty:250},{a:'particulates',x:424,y:150,tx:402,ty:212}]},
+ {type:'sort',title:'Growth or development?',how:'Growth is getting bigger. Development is the changes as the body forms and matures.',mn:'Өсөлт ба хөгжлийг ялга.',bins:[
+  {name:'Growth',items:['getting taller','getting heavier','cells divide and each new cell grows']},{name:'Development',items:['a baby learns to walk','an embryo forms tissues and organs','a child learns to talk']}]},
+ {type:'calc',title:'Who smokes? Data from 2016',how:'The chart shows the percentage of women and men who smoked in nine countries.',mn:'Диаграмм ашиглан хариул.',fig:'chart',
+  figArg:{kind:'bar',cats:['Russian\nFed.','Chile','Indo-\nnesia','Nether-\nlands','Maldives','Egypt','Pakistan','India','Nigeria'],ymax:70,ystep:10,ylab:'Percentage who smoked',series:[{name:'women',color:'#8e5bb5',vals:[17,31,2,23,9,1,2,3,1]},{name:'men',color:'#c06a10',vals:[45,37,65,24,54,46,22,24,10]}]},
+  table:[['Country','Russian Fed.','Chile','Indonesia','Netherlands','Maldives','Egypt','Pakistan','India','Nigeria'],['Women (%)','17','31','2','23','9','1','2','3','1'],['Men (%)','45','37','65','24','54','46','22','24','10']],qs:[
+  {q:'In which country did the greatest percentage of women smoke?',opts:['Netherlands','Chile','Russian Federation'],a:1,why:'31% of women in Chile smoked.'},
+  {q:'In which country did the greatest percentage of men smoke?',opts:['Maldives','Egypt','Indonesia'],a:2,why:'65% of men in Indonesia smoked.'},
+  {q:'What is the difference between men and women in Indonesia?',a:63,tol:0.01,unit:'percentage points',w:'65 − 2 = 63',hint:'Subtract.'},
+  {q:'In which country were men and women most similar?',opts:['Netherlands','Nigeria','India'],a:0,why:'24% and 23% differ by only 1.'}]},
+ {type:'match',title:'Four harmful substances',how:'Match each substance in tobacco smoke to what it does.',mn:'Бодис бүрийг нөлөөтэй нь тааруул.',pairs:[['nicotine','addictive; makes blood vessels narrower'],['tar','contains chemicals that cause cancer'],['carbon monoxide','combines with haemoglobin, so the blood carries less oxygen'],['particulates','get trapped in the lungs and break down the walls of the alveoli']]},
+ {type:'quiz',title:'Link it to respiration',how:'Use what you learned in Unit 1.',mn:'1-р бүлгийн мэдлэгээ ашигла.',qs:[
+  {q:'Carbon monoxide means the blood carries less oxygen. Why does this make a smoker tired?',opts:['Cells cannot carry out as much respiration, so less energy is released','The lungs stop moving','The heart stops'],a:0,why:'Respiration needs oxygen to release energy from glucose.'},
+  {q:'Particulates break down the walls of the alveoli, leaving large spaces. Why is this a problem?',opts:['There is less surface area for gas exchange','There is too much oxygen','The lungs get heavier'],a:0,why:'Less surface area means less oxygen can diffuse into the blood.'},
+  {q:'Children who do not eat enough protein may not grow tall. Why?',opts:['Protein is needed to make new cells','Protein gives strong teeth','Protein stops diseases'],a:0,why:'Growth happens when cells divide and the new cells grow.'}]}
+]},
+{id:'7-4',short:'7.4 Moving the body',name:'7.4 Moving the body',goal:'Describe the skeleton, joints and how antagonistic muscles move bones.',mn:'Араг яс, үе, эсрэг үйлчлэлтэй булчингууд ясыг хэрхэн хөдөлгөхийг тайлбарлана.',acts:[
+ {type:'label',title:'Bones and muscles of the arm',how:'Label the picture.',mn:'Гарын яс, булчинг тайлбарла.',fig:'arm',figArg:'bent',items:[
+  {a:'scapula',x:36,y:30,tx:92,ty:60},{a:'humerus',x:185,y:18,tx:131,ty:90},{a:'biceps',x:300,y:60,tx:184,ty:120},{a:'triceps',x:36,y:126,tx:123,ty:138},
+  {a:'tendon',x:250,y:112,tx:193,ty:178},{a:'radius',x:340,y:112,tx:290,ty:171},{a:'ulna',x:300,y:250,tx:280,ty:191},{a:'elbow (hinge joint)',x:90,y:262,tx:158,ty:199}]},
+ {type:'sim',sim:'arm',title:'Bend and straighten',how:'Press the buttons and watch which muscle gets shorter and fatter.',pHow:'Compare picture A (arm bent) and picture B (arm straight).',mn:'Аль булчин богиносож, зузаарч байгааг ажигла.',qs:[
+  {q:'Which muscle contracts to bend the arm?',opts:['biceps','triceps'],a:0,why:'The biceps pulls the radius up.'},
+  {q:'What does the biceps do when the arm straightens?',opts:['It pushes the arm down','It relaxes','It contracts'],a:1,why:'Muscles cannot push. The triceps contracts and pulls the arm straight.'},
+  {q:'Why are two muscles needed at the elbow?',opts:['Muscles can only pull, so a second muscle is needed to pull the bone back','One muscle is not strong enough','So the arm looks even'],a:0,why:'The biceps and triceps are an antagonistic pair.'}]},
+ {type:'sort',title:'Hinge or ball-and-socket?',how:'A hinge joint moves in one direction, like a door. A ball-and-socket joint can move in a complete circle.',mn:'Үений төрлийг ангил.',bins:[{name:'Hinge joint',items:['elbow','knee','finger joints']},{name:'Ball-and-socket joint',items:['shoulder','hip']}]},
+ {type:'sim',sim:'moment',title:'Model arm: where should the biceps pull?',how:'The newton meter is the biceps. Move it to different hooks and change the load. Watch the force.',pHow:'Use the rule to calculate the force the newton meter must pull with.',mn:'Ньютон метр нь бицепсийг төлөөлнө. Хүчийг ажигла.',qs:[
+  {q:'Load 1 N. What force is needed at hook 2 (20 cm)?',a:2,tol:0.01,unit:'N',w:'1 N × 40 cm ÷ 20 cm = 2 N',hint:'Force × 20 = 1 × 40.'},
+  {q:'Load 1 N. What force is needed at hook 4 (40 cm)?',a:1,tol:0.01,unit:'N',w:'1 N × 40 cm ÷ 40 cm = 1 N',hint:'Force × 40 = 1 × 40.'},
+  {q:'Load 2 N. What force is needed at hook 1 (10 cm)?',a:8,tol:0.01,unit:'N',w:'2 N × 40 cm ÷ 10 cm = 8 N',hint:'Force × 10 = 2 × 40.'},
+  {q:'Which hook is most like the place where your real biceps is attached?',opts:['Hook 1, closest to the elbow','Hook 4, furthest from the elbow'],a:0,why:'The biceps pulls with a large force close to the joint, so a small contraction moves the hand a long way.'}]},
+ {type:'gaps',title:'Antagonistic muscles',how:'Complete the paragraph.',mn:'Догол мөрийг гүйцээ.',extra:['ligaments','lengthens'],
+  gaps:'Muscles can only {pull}; they cannot {push}. Muscles are joined to bones by {tendons}. To bend the arm, the {biceps} contracts and the {triceps} relaxes. Two muscles that move a bone in opposite directions are called {antagonistic} muscles.'}
+]}
+]});
+/* ================= ТОХИРГОО (Firebase) =================
+   Firebase console → Project settings → Your apps → Web app → firebaseConfig
+   Эдгээр утга нууц биш. Хэн юу унших/бичихийг firestore.rules хамгаална. */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAvy4I3ME6SLh13bx0qD4cnzoR1QHC5ONU",
+  authDomain: "magtaal-app.firebaseapp.com",
+  projectId: "magtaal-app",
+  storageBucket: "magtaal-app.firebasestorage.app",
+  messagingSenderId: "1099288491305",
+  appId: "1:1099288491305:web:5cb2c20a690c2a7973b338"
+};
+const COL = "s8students";            // сурагчдын оноо хадгалах цуглуулга
+/* ======================================================== */
+
+let SC={}, ME=null, fdb=null, auth=null, isTeacher=false, view='lab', dirty={}, saveT=null, STU=[], unsubT=null;
+const ALL=[]; // every activity: {key,u,t,j,title,type}
+UNITS.forEach((U,u)=>U.topics.forEach((T,t)=>T.acts.forEach((a,j)=>ALL.push({key:T.id+'-'+j,u,t,j,title:a.title,type:a.type}))));
+
+const LSK=()=>'s8sc-'+(ME?ME.uid:'x');
+function loadLocal(){try{SC=JSON.parse(localStorage.getItem(LSK())||'{}')||{}}catch(e){SC={}}}
+function saveLocal(){try{localStorage.setItem(LSK(),JSON.stringify(SC))}catch(e){}}
+function syncDone(){DONE={};for(const k in SC)if(SC[k]&&SC[k].d)DONE[k]=1}
+function setSync(t){const s=$('#sync');if(s)s.textContent=t}
+
+/* called by the activities */
+function REC(k,r,n,done){
+  const o=SC[k]||{b:0,n:0};
+  o.n=(o.n||0)+1;o.l=r;o.t=n;if(r>=(o.b||0))o.b=r;if(done)o.d=1;o.at=Date.now();
+  SC[k]=o;saveLocal();if(done)markDone(k);dirty[k]=1;queueSave();drawWho();
+}
+function NOTE_SHOWN(k){const o=SC[k]||{b:0,n:0};o.s=1;SC[k]=o;saveLocal();dirty[k]=1;queueSave()}
+
+function queueSave(){clearTimeout(saveT);saveT=setTimeout(flush,900)}
+function flush(){
+  clearTimeout(saveT);
+  if(!fdb||!ME||ME.offline||!ME.name)return;
+  const ks=Object.keys(dirty);if(!ks.length)return;
+  const upd={name:ME.name,cls:ME.cls,email:ME.email,scores:{},updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  ks.forEach(k=>upd.scores[k]=SC[k]);dirty={};
+  setSync('хадгалж байна…');
+  fdb.collection(COL).doc(ME.uid).set(upd,{merge:true})
+    .then(()=>setSync('✓ хадгалсан'))
+    .catch(()=>{ks.forEach(k=>dirty[k]=1);setSync('⚠ интернэт шалгана уу');saveT=setTimeout(flush,15000)});
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
+window.addEventListener('pagehide',flush);
+
+/* ---------- top bar: who is logged in ---------- */
+function drawWho(){
+  let w=$('#who');
+  if(!w){w=h('div','who');w.id='who';$('.brand').append(w)}
+  if(!ME){w.innerHTML='';return}
+  const done=ALL.filter(x=>DONE[x.key]).length;
+  w.innerHTML=`<button class="mini" type="button" id="wMe" title="Нэр, анги засах"><span class="me"></span></button><span class="cnt">${esc(ME.cls)} · ${done}/${ALL.length} ✓</span><span class="sync" id="sync"></span>`+
+    `<button class="mini" type="button" id="wPrint">🖨 Хэвлэх</button>`+(isTeacher?`<button class="mini${view==='teacher'?' hl':''}" type="button" id="wT">${view==='teacher'?'← Дасгал руу':'Багшийн самбар'}</button>`:'')+
+    `<button class="mini" type="button" id="wOut">Гарах</button>`;
+  $('.me',w).textContent=ME.name+(ME.offline?' (офлайн)':'');
+  $('#wMe').onclick=()=>editProfile();
+  $('#wPrint').onclick=openPrint;
+  $('#wOut').onclick=logout;
+  if(isTeacher)$('#wT').onclick=()=>view==='teacher'?backToLab():showTeacher();
+}
+
+/* ---------- login gate ---------- */
+const gate={
+  step(n){$('#gStep1').hidden=n!==1;$('#gStep2').hidden=n!==2;$('#gOffline').hidden=n!==3;if(n!==1)$('#gInApp').hidden=true},
+  err(t){$('#gErr').textContent=t||''}
+};
+const inApp=/FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|Line\/|MicroMessenger|; wv\)/i.test(navigator.userAgent);
+
+function initAuth(){
+  if(inApp)$('#gInApp').hidden=false;
+  if(typeof firebase==='undefined'||!FIREBASE_CONFIG.projectId){gate.step(3);return}
+  try{firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();fdb=firebase.firestore()}catch(e){gate.step(3);return}
+  gate.step(1);$('#gLogin').disabled=true;
+  auth.getRedirectResult().catch(e=>gate.err(loginMsg(e)));
+  auth.onAuthStateChanged(async u=>{
+    $('#gLogin').disabled=false;
+    if(!u){ME=null;document.body.classList.remove('in');gate.step(1);return}
+    ME={uid:u.uid,email:(u.email||'').toLowerCase(),name:'',cls:''};
+    loadLocal();
+    let d=null;
+    try{const s=await fdb.collection(COL).doc(u.uid).get();d=s.exists?s.data():null}catch(e){}
+    if(d&&d.scores){for(const k in d.scores){const r=d.scores[k],l=SC[k];if(!l||(r.n||0)>=(l.n||0))SC[k]=r;else dirty[k]=1}}
+    for(const k in SC)if(!d||!d.scores||!d.scores[k])dirty[k]=1;
+    saveLocal();
+    checkTeacher();
+    if(d&&d.name&&d.cls){ME.name=d.name;ME.cls=d.cls;enter();queueSave()}
+    else{$('#gEmail').textContent='Нэвтэрсэн: '+ME.email;$('#gName').value=u.displayName||'';
+      try{$('#gClass').value=localStorage.getItem('s8cls')||''}catch(e){}
+      gate.step(2);$('#gName').focus()}
+  });
+}
+function loginMsg(e){
+  const c=e&&e.code||'';
+  if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return '';
+  if(c==='auth/network-request-failed'){gate.step(3);return 'Интернэт холболтоо шалгана уу.'}
+  if(c==='auth/unauthorized-domain')return 'Энэ хаягаас нэвтрэх зөвшөөрөл Firebase-д нэмэгдээгүй байна (Authorized domains). Багшдаа хэлээрэй.';
+  if(c==='auth/disallowed-useragent'||c==='auth/web-storage-unsupported')return 'Энэ хөтчөөс нэвтрэх боломжгүй. Chrome эсвэл Safari-гаар нээгээрэй.';
+  return 'Нэвтэрч чадсангүй: '+(c||e.message||e);
+}
+async function login(){
+  gate.err('');const prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
+  try{await auth.signInWithPopup(prov)}
+  catch(e){
+    if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(e.code))return auth.signInWithRedirect(prov);
+    gate.err(loginMsg(e));
+  }
+}
+function saveProfile(ev){
+  ev.preventDefault();
+  const n=$('#gName').value.trim().replace(/\s+/g,' '),c=$('#gClass').value.trim().toUpperCase().replace(/\s+/g,'');
+  if(n.length<2){gate.err('Овог нэрээ бичнэ үү.');return}
+  if(!c){gate.err('Ангиа бичнэ үү.');return}
+  ME.name=n;ME.cls=c;try{localStorage.setItem('s8cls',c)}catch(e){}
+  gate.err('');
+  if(fdb&&!ME.offline){
+    fdb.collection(COL).doc(ME.uid).set({name:n,cls:c,email:ME.email,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})
+      .then(()=>{setSync('✓ хадгалсан');queueSave()})
+      .catch(()=>setSync('⚠ хадгалагдсангүй'));}
+  enter();
+}
+function editProfile(){
+  if(ME.offline){$('#oName').value=ME.name;$('#oClass').value=ME.cls;document.body.classList.remove('in');gate.step(3);return}
+  $('#gEmail').textContent='Нэвтэрсэн: '+ME.email;$('#gName').value=ME.name;$('#gClass').value=ME.cls;
+  document.body.classList.remove('in');gate.step(2);
+}
+function offlineGo(){
+  const n=$('#oName').value.trim().replace(/\s+/g,' '),c=$('#oClass').value.trim().toUpperCase().replace(/\s+/g,'');
+  if(n.length<2||!c){gate.err('Овог нэр, ангиа бичнэ үү.');return}
+  ME={uid:'off-'+n.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-'),offline:true,name:n,cls:c,email:''};
+  loadLocal();gate.err('');enter();
+}
+async function logout(){
+  flush();if(unsubT){unsubT();unsubT=null}
+  isTeacher=false;view='lab';$('#tabs').hidden=false;$('#topics').hidden=false;
+  const off=ME&&ME.offline;ME=null;SC={};DONE={};drawWho();
+  document.body.classList.remove('in');
+  if(auth&&!off){try{await auth.signOut()}catch(e){}}else gate.step(3);
+}
+function enter(){
+  syncDone();document.body.classList.add('in');drawWho();
+  if(isTeacher&&location.hash==='#teacher')showTeacher();else{view='lab';fromHash()}
+}
+function checkTeacher(){
+  // only the teacher's account may list everyone (see firestore.rules)
+  fdb.collection(COL).limit(1).get().then(()=>{isTeacher=true;drawWho();if(location.hash==='#teacher'&&document.body.classList.contains('in'))showTeacher()}).catch(()=>{});
+}
+
+/* ---------- print ---------- */
+function openPrint(){
+  const d=$('#prDlg'),o=$('#prOpts');o.innerHTML='';
+  UNITS.forEach((U,i)=>{const b=h('button','opt',esc(U.name)+` <span class="dim">(${U.topics.length} сэдэв)</span>`);b.type='button';b.onclick=()=>{d.close();doPrint(i,isTeacher&&$('#prAns').checked)};o.append(b)});
+  $('#prAnsL').hidden=!isTeacher;
+  if(d.showModal)d.showModal();else d.setAttribute('open','');
+}
+function doPrint(i,ans){
+  buildPrint(i,ans);
+  if(ME&&!isTeacher)$$('.p-head div').forEach(x=>x.innerHTML=x.innerHTML.replace('Name: ____________________','Name: <b>'+esc(ME.name)+'</b>').replace('Class: ________','Class: <b>'+esc(ME.cls)+'</b>'));
+  setTimeout(()=>window.print(),300);
+}
+window.addEventListener('afterprint',()=>{document.body.classList.remove('print');$('#pwrap').innerHTML=''});
+
+/* ---------- teacher dashboard ---------- */
+let tState={cls:'',q:'',sort:'cls',open:{}};
+function showTeacher(){
+  view='teacher';$('#tabs').hidden=true;$('#topics').hidden=true;drawWho();
+  try{history.replaceState(null,'','#teacher')}catch(e){}
+  const main=$('#main');main.innerHTML='<div class="intro"><h2>Багшийн самбар</h2><p>Сурагчдын дасгалын явц шууд шинэчлэгдэнэ.</p></div><div id="tBody"><p class="dim">Ачаалж байна…</p></div>';
+  if(!unsubT)unsubT=fdb.collection(COL).onSnapshot(sn=>{STU=[];sn.forEach(d=>STU.push({id:d.id,...d.data()}));if(view==='teacher')renderT()},e=>{$('#tBody').textContent='Уншиж чадсангүй: '+e.code});
+  window.scrollTo(0,0);
+}
+function backToLab(){view='lab';$('#tabs').hidden=false;$('#topics').hidden=false;drawWho();location.hash='';fromHash()}
+function stat(s){
+  const sc=s.scores||{};const per=UNITS.map(()=>0);let done=0,sum=0,cnt=0,shown=0;
+  ALL.forEach(x=>{const o=sc[x.key];if(!o)return;if(o.d){done++;per[x.u]++}if(o.t){sum+=o.b/o.t;cnt++}if(o.s)shown++});
+  const at=s.updatedAt&&s.updatedAt.toDate?s.updatedAt.toDate():null;
+  return {per,done,avg:cnt?Math.round(sum/cnt*100):null,cnt,shown,at};
+}
+const unitN=UNITS.map((U,u)=>ALL.filter(x=>x.u===u).length);
+const fmtAt=d=>{if(!d)return '—';const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
+function renderT(){
+  const box=$('#tBody');if(!box)return;
+  const classes=[...new Set(STU.map(s=>s.cls||'?'))].sort();
+  let L=STU.filter(s=>(!tState.cls||s.cls===tState.cls)&&(!tState.q||(s.name+' '+s.email).toLowerCase().includes(tState.q.toLowerCase())));
+  const S=new Map(L.map(s=>[s.id,stat(s)]));
+  const cmp={cls:(a,b)=>(a.cls||'').localeCompare(b.cls||'')||(a.name||'').localeCompare(b.name||''),name:(a,b)=>(a.name||'').localeCompare(b.name||''),done:(a,b)=>S.get(b.id).done-S.get(a.id).done,avg:(a,b)=>(S.get(b.id).avg??-1)-(S.get(a.id).avg??-1),at:(a,b)=>(S.get(b.id).at||0)-(S.get(a.id).at||0)};
+  L.sort(cmp[tState.sort]);
+  const today=new Date().toDateString();
+  const act=L.filter(s=>{const a=S.get(s.id).at;return a&&a.toDateString()===today}).length;
+  const avgDone=L.length?Math.round(L.reduce((t,s)=>t+S.get(s.id).done,0)/L.length/ALL.length*100):0;
+  const scs=L.map(s=>S.get(s.id).avg).filter(v=>v!=null),avgSc=scs.length?Math.round(scs.reduce((a,b)=>a+b,0)/scs.length):null;
+  const bar=(n,t)=>`<span class="bar2"><i style="width:${t?Math.round(n/t*100):0}%"></i></span>${n}/${t}`;
+  let html=`<div class="tbar"><label>Анги <select id="tCls"><option value="">Бүгд</option>${classes.map(c=>`<option${c===tState.cls?' selected':''}>${esc(c)}</option>`).join('')}</select></label>
+   <input id="tQ" placeholder="Нэр / Gmail хайх" value="${esc(tState.q)}" style="font:inherit;padding:6px 10px;border:1.5px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)">
+   <button class="btn ghost" type="button" id="tCsv">⬇ Excel (CSV)</button></div>
+  <div class="tstats"><div class="tstat"><b>${L.length}</b><span>сурагч</span></div><div class="tstat"><b>${act}</b><span>өнөөдөр ажилласан</span></div><div class="tstat"><b>${avgDone}%</b><span>дундаж гүйцэтгэл (бүрэн зөв)</span></div><div class="tstat"><b>${avgSc==null?'—':avgSc+'%'}</b><span>дундаж оноо (хамгийн сайн оролдлого)</span></div></div>
+  <div class="twrap"><table class="ttable"><thead><tr><th data-s="name">Нэр</th><th data-s="cls">Анги</th>${UNITS.map(U=>`<th data-s="done">${esc(U.name.split('·')[0].trim())}</th>`).join('')}<th data-s="done">Нийт</th><th data-s="avg">Оноо</th><th data-s="at">Сүүлд</th></tr></thead><tbody>`;
+  if(!L.length)html+=`<tr><td colspan="${UNITS.length+5}" class="dim">Одоогоор сурагч алга. Сурагчид Gmail-ээр нэвтэрч нэрээ бичмэгц энд гарна.</td></tr>`;
+  L.forEach(s=>{const st=S.get(s.id);
+    html+=`<tr class="st" data-id="${esc(s.id)}"><td><b>${esc(s.name||'?')}</b><br><span class="dim" style="font-size:.8rem">${esc(s.email||'')}</span></td><td>${esc(s.cls||'')}</td>${st.per.map((n,u)=>`<td>${bar(n,unitN[u])}</td>`).join('')}<td><b>${st.done}</b>/${ALL.length}</td><td>${st.avg==null?'—':st.avg+'%'}${st.shown?` <span class="dim" title="Хариу харсан дасгалын тоо">👁${st.shown}</span>`:''}</td><td class="dim">${fmtAt(st.at)}</td></tr>`;
+    if(tState.open[s.id])html+=`<tr class="detail"><td colspan="${UNITS.length+5}">${detail(s)}</td></tr>`});
+  html+='</tbody></table></div><p class="foot">Мөр дээр дарж дасгал тус бүрийн оноог харна. «Бүрэн зөв» = бүх хариулт зөв болсон эсвэл тестийг дуусгасан. 👁 = «Show answers» дарсан.</p>';
+  box.innerHTML=html;
+  $('#tCls').onchange=e=>{tState.cls=e.target.value;renderT()};
+  $('#tQ').oninput=e=>{tState.q=e.target.value;const p=e.target.selectionStart;renderT();const q=$('#tQ');q.focus();q.setSelectionRange(p,p)};
+  $('#tCsv').onclick=()=>csv(L);
+  $$('th[data-s]',box).forEach(th=>th.onclick=()=>{tState.sort=th.dataset.s;renderT()});
+  $$('tr.st',box).forEach(tr=>tr.onclick=()=>{tState.open[tr.dataset.id]=!tState.open[tr.dataset.id];renderT()});
+  $$('.tdel',box).forEach(b=>b.onclick=e=>{e.stopPropagation();const s=STU.find(x=>x.id===b.dataset.id);
+    if(confirm(`${s.name} (${s.email})-ийн бүртгэл, оноог бүрмөсөн устгах уу?`))fdb.collection(COL).doc(b.dataset.id).delete().catch(er=>alert('Устгаж чадсангүй: '+er.code))});
+}
+function detail(s){
+  const sc=s.scores||{};
+  return `<div class="dgrid">${UNITS.flatMap(U=>U.topics).map(T=>`<div class="dtop"><h4>${esc(T.name)}</h4><ul>${T.acts.map((a,j)=>{const o=sc[T.id+'-'+j];
+    return `<li>${esc(a.title)}: ${o&&o.t?`<b>${o.b}/${o.t}</b> <span class="dim">(${o.n||0} удаа)</span>${o.d?' ✓':''}`:'<span class="dim">—</span>'}${o&&o.s?' <span class="sh">👁</span>':''}</li>`}).join('')}</ul></div>`).join('')}</div>
+    <p style="margin:8px 0 0"><button class="mini tdel" type="button" data-id="${esc(s.id)}">Бүртгэл устгах</button></p>`;
+}
+function csv(L){
+  const q=v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const head=['Нэр','Анги','Gmail',...UNITS.map(U=>U.name+' (бүрэн зөв)'),'Нийт бүрэн зөв','Дундаж оноо %','Сүүлд',...ALL.map(x=>x.key.replace(/-(\d+)$/,(m,n)=>' #'+(+n+1)).replace('-','.')+' '+x.title)];
+  const rows=L.map(s=>{const st=stat(s),sc=s.scores||{};return [s.name,s.cls,s.email,...st.per,st.done,st.avg??'',fmtAt(st.at),...ALL.map(x=>{const o=sc[x.key];return o&&o.t?`${o.b}/${o.t}`:''})]});
+  const txt='﻿'+[head,...rows].map(r=>r.map(q).join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));
+  a.download=`science8-${tState.cls||'all'}-${new Date().toISOString().slice(0,10)}.csv`;document.body.append(a);a.click();a.remove();
+}
+
+/* ---------- boot ---------- */
+$('#gLogin').onclick=login;
+$('#gStep2').onsubmit=saveProfile;
+$('#gOut2').onclick=()=>{auth&&auth.signOut()};
+$('#oGo').onclick=offlineGo;
+$('#prClose').onclick=()=>$('#prDlg').close();
+window.addEventListener('hashchange',()=>{if(!document.body.classList.contains('in'))return;if(location.hash==='#teacher'){if(isTeacher)showTeacher()}else if(view==='lab')fromHash()});
+initAuth();
+
+</script>
+</body>
+</html>
